@@ -6,22 +6,26 @@ Persoonlijke dwm-desktopopzet (Arch), versiebeheerd zodat verbeteringen traceerb
 
 | Map/bestand | Beschrijving |
 |---|---|
-| `dwm/` | Actieve dwm-build (6.3 + flexipatch-set: vanitygaps, rotatestack, cool_autostart, bar_indicators, tag icons, seamless restart, ipc). Wordt geïnstalleerd naar `/usr/local/bin/dwm`. |
+| `dwm/` | dwm-flexipatch 6.8. Aan/uit te zetten patches staan in `patches.def.h`; nu aan: vanitygaps, rotatestack, cool_autostart, seamless restart, pertag, movestack, cfacts, renamed scratchpads, noborder, warp (+ tagicons/bar-indicators in kern). Eigen instellingen in `config.h`. Wordt geïnstalleerd naar `/usr/local/bin/dwm`. |
 | `dmenu/` | Stock dmenu, geïnstalleerd naar `/usr/local/bin/dmenu`. Menu via `MOD+p` / `MOD+s`. |
 | `dwmblocks/` | Actieve statusbar (`/usr/local/bin/dwmblocks`); blokken in `blocks.h` (temp, CPU-bars, disk ×2, updates, weer ×2, klok). |
 | `dwmblockscripts/` | De scripts die dwmblocks aanroept (`sb-temp`, `sb-battery`, `sb-cpubars`, `sb-disk*`, `sb-forecast*`, `pacupdate`, `buienradar`). |
 | `config/` | Hardware-agnostische configuratie: `common.sh` (standaarden) + `hosts/<hostname>` (per machine: sensor, weerlocaties). Scripts vallen netjes weg als hardware/tooling ontbreekt. |
 | `dwmscripts/` | Overige scripts (o.a. `screenshot.sh`). |
-| `xinitrc` | Kopie van `~/.xinitrc`: start dunst, pavucontrol, flameshot, dwmblocks en dwm in een while-loop. |
+| `xinitrc` | Kopie voor `~/.xinitrc`: alleen eenmaligs (nitrogen, flameshot, pavucontrol, xset) en `exec dwm`. Services (dunst, picom, redshift, dwmblocks) starten via `autostart[]` in `dwm/config.h`. |
 | `fonts/` | `material-design-icons-extended.ttf` (nodig voor de bar-iconen). |
 
 ## Belangrijkste keys
 
-- `MOD+p` / `MOD+s` — dmenu
+- `MOD+p` — dmenu
+- `MOD+s` / `MOD+grave` — scratchpad-terminal (alacritty); `MOD+Ctrl+s` plakt actief venster in scratchpad, `MOD+Shift+s` = flameshot (blijft)
 - `MOD+Shift+Return` — alacritty (terminal)
-- `MOD+Shift+s` — flameshot
+- Volumeknoppen — pactl omhoog/omlaag/dempen
+- `MOD+Shift+j/k` — movestack (focus blijft, stack roteert)
+- `MOD+Shift+h/l/o` — cfact groter/kleiner/reset
 - `MOD+b` — bar aan/uit, `MOD+Shift+c` — venster sluiten, `MOD+Shift+q` — dwm afsluiten
 - `MOD+Mod4+u/i/o/6-0` — gap-bediening (vanitygaps)
+- Elke tag onthoudt eigen layout/scratchpad-state (pertag)
 
 ## Hardware-agnostisch overzetten
 
