@@ -85,6 +85,27 @@ fc-list | grep -i "material design"
 
 Zonder dit font worden de `󰔏`-iconen in `dwmblocks/blocks.h` lege vakjes (tofu).
 
+### 4b. BarMaten: alleen voor de fontmaat-test
+
+`dwmblocks/blocks.h` staat nu bovenaan een testblok `sb-maten` dat alle
+fontmaten naast elkaar toont. Dat kan niet met een gewoon font: dwm kiest per
+teken één grootte. Daarom bouwt `fonts/matenfont.py` een font met negen
+private-use codes (U+E201..E209), elk al op de pixelgrootte van die maat op
+deze server (162 dpi):
+
+```sh
+cd ~/dwm-setup/fonts
+python3 matenfont.py                 # schrijft fonts/BarMaten.ttf
+cp BarMaten.ttf ~/.local/share/fonts/
+fc-cache -f
+fc-match "BarMaten:size=14"          # moet BarMaten.ttf teruggeven
+```
+
+`fonts[]` in `dwm/config.h` heeft daarvoor als vierde entry `"BarMaten:size=14"`.
+Kies je maat in de balk, haal dan het testblok uit `blocks.h` en deze entry uit
+`config.h`, en zet de gekozen maat bij `Adwaita Mono`. Zonder het font blijft
+het testblok lege vakjes tonen; het doet de rest van de bar niets.
+
 ## 5. dmenu bouwen en installeren
 
 ```sh
