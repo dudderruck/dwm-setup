@@ -179,7 +179,10 @@ static void (*bartabmonfns[])(Monitor *) = { NULL /* , customlayoutfn */ };
 #if BAR_PANGO_PATCH
 static const char font[]                 = "monospace 10";
 #else
-static const char *fonts[]               = { "monospace:size=10", "Material Design Icons:size=12" };
+/* Derde font: "Adwaita Mono" dekt de braille-glyphs (U+2800-28FF) die
+ * sb-cpubars tekent. "monospace" (Noto Sans Mono) heeft die glyphs niet, en
+ * Xft valt per teken terug op de volgende font in deze lijst (drw.c). */
+static const char *fonts[]               = { "monospace:size=10", "Material Design Icons:size=12", "Adwaita Mono:size=10" };
 #endif // BAR_PANGO_PATCH
 static const char dmenufont[]            = "monospace:size=10";
 
