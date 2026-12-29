@@ -12,7 +12,7 @@ set -u
 
 SLOT="${1:-1}"
 
-for HOSTCONF in "$DWMSETUP_CONF" "$(dirname "$0")/config" "$(dirname "$0")/../config" /opt/dwmblocks/config; do
+for HOSTCONF in "${DWMSETUP_CONF:-}" "$(dirname "$0")/config" "$(dirname "$0")/../config" /opt/dwmblocks/config; do
 	[ -f "$HOSTCONF/host.sh" ] && { . "$HOSTCONF/host.sh"; break; }
 done
 
