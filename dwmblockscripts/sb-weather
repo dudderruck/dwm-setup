@@ -1,0 +1,108 @@
+#!/bin/bash
+# Weerblok voor dwmblocks: compact, icoon in plaats van weertext.
+#   sb-weather 1   -> locatie WEER_LOC1 uit config/hosts/<hostname>
+#   sb-weather 2   -> locatie WEER_LOC2 (leeg = blok valt weg)
+#
+# Output: "<icoon> <temp> 󰕾<neerslag%>", bijv. "󰝟 8° 󰕾90%".
+# wttr.in geeft %C als tekst ("Overcast"), dat kost op de balk veel ruimte.
+# De JSON-API (format=j1) geeft een weatherCode; die vertalen we naar een
+# Material Design Icons-glyph, want de balk tekent "Material Design Icons"
+# (dwm/config.h fonts[]) en er is geen Nerd Font geinstalleerd.
+set -u
+
+SLOT="${1:-1}"
+
+for HOSTCONF in "$DWMSETUP_CONF" "$(dirname "$0")/config" "$(dirname "$0")/../config" /opt/dwmblocks/config; do
+	[ -f "$HOSTCONF/host.sh" ] && { . "$HOSTCONF/host.sh"; break; }
+done
+
+command -v curl >/dev/null   || exit 0
+command -v python3 >/dev/null || exit 0
+
+case "$SLOT" in
+	1) LOC="${WEER_LOC1:-}" ;;
+	2) LOC="${WEER_LOC2:-}" ;;
+	*) LOC="" ;;
+esac
+[ -n "$LOC" ] || exit 0
+
+CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/dwmblocks-weather"
+mkdir -p "$CACHE_DIR"
+CACHE="$CACHE_DIR/$(echo "$LOC" | tr ' /' '__').json"
+
+# Eerlijk naar wttr.in: hooguit eens per 15 min een haal, ongeacht het
+# blokken-interval. Oude cache blijft gebruikt als de haal faalt (geen net).
+if [ ! -s "$CACHE" ] || [ "$(( $(date +%s) - $(stat -c %Y "$CACHE") ))" -gt 900 ]; then
+	curl -sf --max-time 15 "wttr.in/${LOC}?format=j1" > "$CACHE.tmp" 2>/dev/null &&
+		mv -f "$CACHE.tmp" "$CACHE" ||
+		rm -f "$CACHE.tmp"
+fi
+[ -s "$CACHE" ] || exit 0
+
+python3 - "$CACHE" <<'PY'
+import json, sys
+
+# Material Design Icons, codepoints uit material-design-icons-extended.ttf.
+ICON = {
+    'clear':   '\U000F0599',   # weather-sunny
+    'night':   '\U000F0594',   # weather-night
+    'partly':  '\U000F0595',   # weather-partly-cloudy
+    'cloudy':  '\U000F0590',   # weather-cloudy
+    'overcast':'\U000F015F',   # cloud
+    'fog':     '\U000F0591',   # weather-fog
+    'mist':    '\U000F0F30',   # weather-hazy
+    'rain':    '\U000F0597',   # weather-rainy
+    'pour':    '\U000F0596',   # weather-pouring
+    'sleet':   '\U000F067F',   # weather-snowy-rainy
+    'snow':    '\U000F0598',   # weather-snowy
+    'thunder': '\U000F067E',   # weather-lightning-rainy
+    'hail':    '\U000F0592',   # weather-hail
+    'wind':    '\U000F059D',   # weather-windy
+}
+DROP = '\U000F058E'            # water-percent
+
+# WWO-weercodes (wttr.in) -> sleutel. Reeksen = "patchy/light/moderate/heavy ...".
+CODE = {}
+def rng(codes, key):
+    for c in codes: CODE[c] = key
+rng([113], 'clear')
+rng([116], 'partly')
+rng([119, 122], 'cloudy')
+rng([1131], 'fog')
+rng([143, 248, 260], 'mist')
+rng([176, 263, 266, 281, 284, 293, 296, 299, 302, 305, 308, 311, 314, 317, 353, 356, 359], 'rain')
+rng([386, 389, 392, 395], 'thunder')
+rng([185, 314, 320, 323, 326, 329, 332, 335, 338, 350], 'sleet')
+rng([227, 230, 329, 332, 335, 338, 368, 371, 374, 377], 'snow')
+rng([200], 'thunder')
+rng([121], 'hail')
+rng([227, 230], 'snow')
+rng([398, 401], 'snow')
+
+try:
+    d = json.load(open(sys.argv[1]))
+    cur = d['current_condition'][0]
+    code = int(cur.get('weatherCode', '3200'))
+    temp = cur.get('temp_C', '?')
+    drop = cur.get('chanceofrain')
+    if drop is None:  # oudere antwoorden hebben het niet altijd
+        drop = (d.get('weather', [{}])[0].get('hourly', [{}])[0].get('chanceofrain'))
+    day = cur.get('hourly') is not None
+    key = CODE.get(code, 'cloudy')
+    if key == 'clear':
+        # nacht-icoon als het buiten donker is (zonsopgang/-ondergang uit astronomy)
+        try:
+            ast = d['weather'][0]['astronomy'][0]
+            hh = lambda s: int(s.split(':')[0]) + (12 if ':' in s and s.lower().endswith('pm') else 0)
+            now = int(cur.get('localObsDateTime', ' ').split()[1][:2])
+            if not (hh(ast['sunrise']) <= now < hh(ast['sunset'])):
+                key = 'night'
+        except Exception:
+            pass
+    out = f"{ICON.get(key, ICON['cloudy'])} {temp}\u00b0"
+    if drop not in (None, ''):
+        out += f" {DROP}{drop}%"
+    print(out)
+except Exception:
+    pass
+PY
