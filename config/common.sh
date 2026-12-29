@@ -7,7 +7,7 @@
 TEMP_SENSOR="k10temp-pci-00c3"
 
 # Locaties voor de weer-blokken (wttr.in-namen).
-WEER_LOC1="Delft"
+WEER_LOC1="Burum"
 WEER_LOC2="Pecs"
 
 # GPS voor buienradar (lat|lon).
