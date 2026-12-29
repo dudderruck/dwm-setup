@@ -182,11 +182,14 @@ static const char font[]                 = "monospace 10";
 /* Derde font: "Adwaita Mono" dekt de braille-glyphs (U+2800-28FF) die
  * sb-cpubars tekent. "monospace" (Noto Sans Mono) heeft die glyphs niet, en
  * Xft valt per teken terug op de volgende font in deze lijst (drw.c).
- * Grootte 20, niet 10: braille-punten zijn binnen hun em-box erg klein
- * (bij 10-14pt onleesbare speldenknoppen op de balk). De balkhoogte volgt
- * fonts[0] (bh = drw->fonts->h + 2), dus dit font maakt de balk niet hoger;
- * de balk is 33px, een glyph van 20pt (~25px) past erin. */
-static const char *fonts[]               = { "monospace:size=10", "Material Design Icons:size=12", "Adwaita Mono:size=20" };
+ * Grootte 14, niet 10: braille-punten vullen hun em-box niet, dus bij 10pt
+ * zijn het onleesbare speldenknoppen. De balkhoogte volgt fonts[0]
+ * (bh = drw->fonts->h + 2), dus dit font maakt de balk niet hoger.
+ * 14pt = 32px op deze server (162 dpi) en drw.c:578 centreert de run in de
+ * 33px balk: de inkt van de cel reikt dan tot y=31, dus net volledig.
+ * Gemeten met fonts/braille-maten.py: 15pt raakt de rand, 16pt en grover
+ * wordt boven én onder afgekapt (daarom was 20pt een blob). */
+static const char *fonts[]               = { "monospace:size=10", "Material Design Icons:size=12", "Adwaita Mono:size=14" };
 #endif // BAR_PANGO_PATCH
 static const char dmenufont[]            = "monospace:size=10";
 
