@@ -1,0 +1,20 @@
+#!/bin/sh
+# Batterij-percentage, hardware-agnostisch.
+# Printt niets op machines zonder batterij (desktops).
+
+bat=$(find /sys/class/power_supply -maxdepth 1 -name 'BAT*' -print -quit 2>/dev/null)
+[ -n "$bat" ] || exit 0
+
+cap=$(cat "$bat/capacity" 2>/dev/null) || exit 0
+status=$(cat "$bat/status" 2>/dev/null)
+
+if [ "$status" = "Charging" ]; then
+	icon="󰂄"
+elif [ "$cap" -ge 90 ]; then  icon="󰁹"
+elif [ "$cap" -ge 70 ]; then  icon="󰂁"
+elif [ "$cap" -ge 50 ]; then  icon="󰁿"
+elif [ "$cap" -ge 30 ]; then  icon="󰁼"
+else                          icon="󰁻"
+fi
+
+printf "%s%s%%" "$icon" "$cap"

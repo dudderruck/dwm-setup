@@ -1,5 +1,12 @@
 #!/bin/bash
-url=wttr.in/Pecs?format="%l:%C+%t+%p"
-echo "$(curl -s ${url} | sed 's/\///')"
+# Weerbericht 2 — locatie staat in config/hosts/<hostname> (WEER_LOC2).
+# LEEG = blok valt weg (handig op een laptop met andere weerplek).
 
-#curl -s "wttr.in/Amsterdam?format=3" | sed 's/\///'
+for HOSTCONF in "$DWMSETUP_CONF" "$(dirname "$0")/config" "$(dirname "$0")/../config" /opt/dwmblocks/config; do
+	[ -f "$HOSTCONF/host.sh" ] && { . "$HOSTCONF/host.sh"; break; }
+done
+
+command -v curl >/dev/null || exit 0
+[ -n "$WEER_LOC2" ] || exit 0
+
+echo "$(curl -s "wttr.in/${WEER_LOC2}?format=%l:%C+%t+%p" | sed 's/\///')"

@@ -1,0 +1,20 @@
+#!/bin/sh
+# CPU-temperatuur, hardware-agnostisch.
+# Printt niets als er geen bruikbare sensor gevonden wordt.
+# Voorkeurs-sensor staat in config (TEMP_SENSOR), anders automatische detectie.
+
+for HOSTCONF in "$DWMSETUP_CONF" "$(dirname "$0")/config" "$(dirname "$0")/../config" /opt/dwmblocks/config; do
+	[ -f "$HOSTCONF/host.sh" ] && { . "$HOSTCONF/host.sh"; break; }
+done
+
+command -v sensors >/dev/null || exit 0
+
+sensors 2>/dev/null | awk -v pref="$TEMP_SENSOR" '
+	/^[A-Za-z0-9_-]+(-[a-z0-9-]*)?[ -]?/ && $0 !~ /:/ && $0 !~ /Adapter/ { chip=$1 }
+	$1 ~ /^(Tccd1|Tctl|Tdie|Package id 0|temp1):/ {
+		label=$1
+		if (chip == pref && !found) { found=$2 }
+		else if (!any && label ~ /^(Tccd1|Tctl|Tdie|Package id 0):/) { any=$2 }
+		else if (!any) { any=$2 }
+	}
+	END { out = (found ? found : any); if (out) print out }'

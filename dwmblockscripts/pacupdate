@@ -1,4 +1,6 @@
 #!/bin/bash
 
+command -v checkupdates >/dev/null || exit 0   # bijv. niet op Arch: blok valt weg
+
 cupd=$(checkupdates | wc -l)
 echo "$cupd"

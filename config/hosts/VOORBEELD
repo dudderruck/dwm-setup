@@ -1,0 +1,7 @@
+# hosts/<hostname> — kopieer dit bestand naar de hostnaam van je laptop
+# (check met `hostname`) en pas de waarden aan.
+#
+# Voorbeeld:
+# TEMP_SENSOR="coretemp"        # of "acpitz"; laat leeg voor automatische detectie
+# WEER_LOC1="Delft"
+# WEER_LOC2=""                  # leeg = dit weer-blok valt weg

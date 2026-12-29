@@ -9,7 +9,8 @@ Persoonlijke dwm-desktopopzet (Arch), versiebeheerd zodat verbeteringen traceerb
 | `dwm/` | Actieve dwm-build (6.3 + flexipatch-set: vanitygaps, rotatestack, cool_autostart, bar_indicators, tag icons, seamless restart, ipc). Wordt geïnstalleerd naar `/usr/local/bin/dwm`. |
 | `dmenu/` | Stock dmenu, geïnstalleerd naar `/usr/local/bin/dmenu`. Menu via `MOD+p` / `MOD+s`. |
 | `dwmblocks/` | Actieve statusbar (`/usr/local/bin/dwmblocks`); blokken in `blocks.h` (temp, CPU-bars, disk ×2, updates, weer ×2, klok). |
-| `dwmblockscripts/` | De scripts die dwmblocks aanroept (`sb-cpubars`, `sb-disk*`, `sb-forecast*`, `pacupdate`, `buienradar`). |
+| `dwmblockscripts/` | De scripts die dwmblocks aanroept (`sb-temp`, `sb-battery`, `sb-cpubars`, `sb-disk*`, `sb-forecast*`, `pacupdate`, `buienradar`). |
+| `config/` | Hardware-agnostische configuratie: `common.sh` (standaarden) + `hosts/<hostname>` (per machine: sensor, weerlocaties). Scripts vallen netjes weg als hardware/tooling ontbreekt. |
 | `dwmscripts/` | Overige scripts (o.a. `screenshot.sh`). |
 | `xinitrc` | Kopie van `~/.xinitrc`: start dunst, pavucontrol, flameshot, dwmblocks en dwm in een while-loop. |
 | `fonts/` | `material-design-icons-extended.ttf` (nodig voor de bar-iconen). |
@@ -22,6 +23,16 @@ Persoonlijke dwm-desktopopzet (Arch), versiebeheerd zodat verbeteringen traceerb
 - `MOD+b` — bar aan/uit, `MOD+Shift+c` — venster sluiten, `MOD+Shift+q` — dwm afsluiten
 - `MOD+Mod4+u/i/o/6-0` — gap-bediening (vanitygaps)
 
+## Hardware-agnostisch overzetten
+
+Elk blokscript valt netjes weg (printt niets) als de hardware of tooling ontbreekt:
+`sb-temp` detecteert de CPU-sensor automatisch (voorkeur via `TEMP_SENSOR`), `sb-battery`
+toont niets op een desktop, `sb-forecast2/3` tonen niets als `WEER_LOC1/2` leeg is,
+`pacupdate` valt weg buiten Arch.
+
+Per machine hoort één bestand `config/hosts/<hostname>` (zie `config/hosts/VOORBEELD`)
+met sensor-voorkeur en weerlocaties. Alles anders staat in `config/common.sh`.
+
 ## Installatie
 
 ```sh
@@ -31,10 +42,15 @@ cd dwm && sudo make install
 # dmenu
 cd dmenu && sudo make install
 
-# dwmblocks + scripts (scripts verwachten /opt/dwmblocks/)
+# dwmblocks + scripts + config (scripts verwachten /opt/dwmblocks/)
 cd dwmblocks && sudo make install
-sudo mkdir -p /opt/dwmblocks && sudo cp ../dwmblockscripts/sb-* ../dwmblockscripts/pacupdate /opt/dwmblocks/
+sudo mkdir -p /opt/dwmblocks
+sudo cp ../dwmblockscripts/* /opt/dwmblocks/
+sudo cp -r ../config /opt/dwmblocks/config
 ```
+
+Op een nieuwe machine: na `git clone` eerst `cp config/hosts/VOORBEELD config/hosts/<hostname>`
+aanpassen en dan hierboven installeren.
 
 ## Synchronisatie
 
