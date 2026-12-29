@@ -836,7 +836,7 @@ static const char *xkb_layouts[]  = {
 #endif // XKB_PATCH
 
 /* key definitions */
-#define MODKEY Mod1Mask
+#define MODKEY Mod4Mask
 #if COMBO_PATCH && SWAPTAGS_PATCH && TAGOTHERMONITOR_PATCH
 #define TAGKEYS(KEY,TAG) \
 	{ MODKEY,                       KEY,      comboview,      {.ui = 1 << TAG} }, \
@@ -1071,10 +1071,10 @@ static const Key keys[] = {
 	{ MODKEY,                       XK_Escape,     setkeymode,             {.ui = COMMANDMODE} },
 	#endif // KEYMODES_PATCH
 	{ MODKEY,                       XK_p,          spawn,                  {.v = dmenucmd } },
-	/* volume keys (PipeWire/PulseAudio via pactl) */
-	{ 0,                            XF86XK_AudioRaiseVolume, spawn,              SHCMD("pactl set-sink-volume @DEFAULT_SINK@ +5%") },
-	{ 0,                            XF86XK_AudioLowerVolume, spawn,              SHCMD("pactl set-sink-volume @DEFAULT_SINK@ -5%") },
-	{ 0,                            XF86XK_AudioMute,        spawn,              SHCMD("pactl set-sink-mute @DEFAULT_SINK@ toggle") },
+	/* volume keys (PipeWire/PulseAudio via pactl + OSD via dunst) */
+	{ 0,                            XF86XK_AudioRaiseVolume, spawn,              SHCMD("pactl set-sink-volume @DEFAULT_SINK@ +5%; notify-send -t 1500 -h string:x-dunst-stack-tag volume Volume \"$(pactl get-sink-volume @DEFAULT_SINK@ | grep -oE '[0-9]+%' | head -1)\"") },
+	{ 0,                            XF86XK_AudioLowerVolume, spawn,              SHCMD("pactl set-sink-volume @DEFAULT_SINK@ -5%; notify-send -t 1500 -h string:x-dunst-stack-tag volume Volume \"$(pactl get-sink-volume @DEFAULT_SINK@ | grep -oE '[0-9]+%' | head -1)\"") },
+	{ 0,                            XF86XK_AudioMute,        spawn,              SHCMD("pactl set-sink-mute @DEFAULT_SINK@ toggle; notify-send -t 1500 -h string:x-dunst-stack-tag volume Volume \"$(pactl get-sink-mute @DEFAULT_SINK@ | grep -oE '(muted|unmuted)')\"") },
 	{ MODKEY|ShiftMask,             XK_Return,     spawn,                  {.v = termcmd } },
 	#if RIODRAW_PATCH
 	{ MODKEY|ControlMask,           XK_p,          riospawnsync,           {.v = dmenucmd } },
