@@ -188,15 +188,10 @@ static const char font[]                 = "monospace 10";
  * 14pt = 32px op deze server (162 dpi) en drw.c:578 centreert de run in de
  * 33px balk: de inkt van de cel reikt dan tot y=31, dus net volledig.
  * Gemeten met fonts/braille-maten.py: 15pt raakt de rand, 16pt en grover
- * wordt boven én onder afgekapt (daarom was 20pt een blob). */
- /* Vierde font: BarMaten (lokaal in ~/.local/share/fonts, gebouwd door
-  * fonts/matenfont.py). Het bevat negen private-use codes U+E201..E209, elk
-  * een braille-cel die al ingebakken is op de pixelgrootte die Xft voor die
-  * fontmaat op deze server zou geven (162 dpi). Daarmee kan het testblok
-  * sb-maten alle maten naast elkaar tonen, want dwm kan per teken geen
-  * grootte variëren. Na de keuze deze entry weer weglaten en hier
-  * "Adwaita Mono:size=<keuze>" zetten. */
-static const char *fonts[]               = { "monospace:size=10", "Material Design Icons:size=12", "Adwaita Mono:size=14", "BarMaten:size=14" };
+ * wordt boven én onder afgekapt (daarom was 20pt een blob). 14pt is ook de maat die met
+ * het testblok in de balk gekozen is: net volledig, 15pt en grover loopt uit
+ * de balk. */
+static const char *fonts[]               = { "monospace:size=10", "Material Design Icons:size=12", "Adwaita Mono:size=14" };
 #endif // BAR_PANGO_PATCH
 static const char dmenufont[]            = "monospace:size=10";
 

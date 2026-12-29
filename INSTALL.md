@@ -95,26 +95,15 @@ fc-list | grep -i "material design"
 
 Zonder dit font worden de `󰔏`-iconen in `dwmblocks/blocks.h` lege vakjes (tofu).
 
-### 4b. BarMaten: alleen voor de fontmaat-test
+### 4b. Fontmaat van de braille-cel (keuze: 14 pt)
 
-`dwmblocks/blocks.h` staat nu bovenaan een testblok `sb-maten` dat alle
-fontmaten naast elkaar toont. Dat kan niet met een gewoon font: dwm kiest per
-teken één grootte. Daarom bouwt `fonts/matenfont.py` een font met negen
-private-use codes (U+E201..E209), elk al op de pixelgrootte van die maat op
-deze server (162 dpi):
-
-```sh
-cd ~/dwm-setup/fonts
-python3 matenfont.py                 # schrijft fonts/BarMaten.ttf
-cp BarMaten.ttf ~/.local/share/fonts/
-fc-cache -f
-fc-match "BarMaten:size=14"          # moet BarMaten.ttf teruggeven
-```
-
-`fonts[]` in `dwm/config.h` heeft daarvoor als vierde entry `"BarMaten:size=14"`.
-Kies je maat in de balk, haal dan het testblok uit `blocks.h` en deze entry uit
-`config.h`, en zet de gekozen maat bij `Adwaita Mono`. Zonder het font blijft
-het testblok lege vakjes tonen; het doet de rest van de bar niets.
+De balkhoogte volgt `fonts[0]` (`monospace:size=10`), dus het braille-font in
+`fonts[]` maakt de balk niet hoger: op deze server is die 33 px. Gemeten met
+`~/dwm-setup/fonts/braille-maten.py` vult een braille-cel bij 14 pt de balk net
+volledig (inkt t/m y=31); 15 pt raakt de rand en 16 pt en grover wordt boven én
+onder afgekapt. Daarom staat `"Adwaita Mono:size=14"` in `dwm/config.h`. Op een
+beeldscherm met andere dpi (vraag het op met `xdpyinfo | grep density`) kunt u
+beter opnieuw meten en een kleinere maat kiezen.
 
 ## 5. dmenu bouwen en installeren
 
