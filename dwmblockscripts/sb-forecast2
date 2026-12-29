@@ -1,0 +1,5 @@
+#!/bin/bash
+url=wttr.in/Delft?format="%l:%C+%t+%p"
+echo "$(curl -s ${url} | sed 's/\///')"
+
+#curl -s "wttr.in/Amsterdam?format=3" | sed 's/\///'

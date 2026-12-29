@@ -1,0 +1,29 @@
+#!/bin/bash
+#curl -s "https://gpsgadget.buienradar.nl/data/raintext/?lat=52.01&lon=4.36" > goog.txt
+input=goog.txt
+output=""
+while IFS="|" read -r f1 f2
+do
+tmp=${f2:3:2}
+if [ $tmp -eq "00" ]
+then
+        output+="|"
+elif [ $tmp -eq "30" ]
+then
+        output+="."
+fi
+tmp=$((10#$f1/64))
+case ${tmp%.*} in
+  0)
+    output+="▁" ;;
+  1)
+    output+="▄" ;;
+  2)
+    output+="█" ;;
+  3)
+    output+="▂" ;;
+esac
+done < "$input"
+output+=""
+#echo "${output}"
+echo "▂▂▂▂▂▂▂.▂▂▂▂▂▂▂.▂▂▂▂▂▂▂.xxxxxxxxx"
