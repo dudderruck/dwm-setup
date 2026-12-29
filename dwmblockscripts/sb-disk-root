@@ -1,9 +1,17 @@
 #!/bin/sh
 
-# Status bar module for disk space
-# $1 should be drive mountpoint, otherwise assumed /.
+# Statusbalk-module voor schijfruimte, altijd in terabyte.
+# $1 is het mountpoint; zonder argument wordt / aangenomen.
+#
+# Altijd T, ook als de schijf kleiner is: df -h wisselt van eenheid ("916G"
+# tegenover "1.8T"), en die wisselende breedte kost ruimte in de balk. Eén
+# formaat houdt de twee blokken smal en op hun plek. Het percentage is
+# weggelaten; used/total zegt hetzelfde.
 
 location=${1:-/}
 [ -d "$location" ] || exit
 
-echo "$(df -h "$location" | awk '/[0-9]/{print $3 "/" $2 " (" $5 ")"}')"
+df -B1 "$location" | awk 'NR==2 {
+    tb = 1024 * 1024 * 1024 * 1024
+    printf "%.1f/%.1fT", $3 / tb, $2 / tb
+}'

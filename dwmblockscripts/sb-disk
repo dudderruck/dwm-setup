@@ -1,9 +1,15 @@
 #!/bin/sh
 
-# Status bar module for disk space
-# $1 should be drive mountpoint, otherwise assumed /.
+# Statusbalk-module voor schijfruimte, altijd in terabyte.
+# $1 is het mountpoint; zonder argument wordt /home aangenomen.
+#
+# Zelfde formaat als sb-disk-root: één eenheid (T) houdt beide blokken smal en
+# voorkomt dat de balk van breedte verandert zodra df -h naar G of T wisselt.
 
 location=${1:-/home}
 [ -d "$location" ] || exit
 
-echo "$(df -h "$location" | awk '/[0-9]/{print $3 "/" $2 " (" $5 ")"}')"
+df -B1 "$location" | awk 'NR==2 {
+    tb = 1024 * 1024 * 1024 * 1024
+    printf "%.1f/%.1fT", $3 / tb, $2 / tb
+}'
