@@ -1,45 +1,21 @@
 #!/bin/sh
+#
+# xinitrc voor deze setup — kopieer naar ~/.xinitrc
+#
+# Langlopende services (dunst, picom, redshift, dwmblocks) starten voortaan
+# via de autostart[]-lijst in dwm/config.h (cool_autostart-patch): dwm houdt
+# ze live en start ze automatisch opnieuw. Hier staan alleen de eenmalige
+# dingen. Geen while-lus meer: MOD+Shift+q sluit dwm netjes af.
 
 userresources=$HOME/.Xresources
 usermodmap=$HOME/.Xmodmap
 sysresources=/etc/X11/xinit/.Xresources
 sysmodmap=/etc/X11/xinit/.Xmodmap
 
-# merge in defaults and keymaps
-
-if [ -f $sysresources ]; then
-
-
-
-
-
-
-
-    xrdb -merge $sysresources
-
-fi
-
-if [ -f $sysmodmap ]; then
-    xmodmap $sysmodmap
-fi
-
-if [ -f "$userresources" ]; then
-
-
-
-
-
-
-
-    xrdb -merge "$userresources"
-
-fi
-
-if [ -f "$usermodmap" ]; then
-    xmodmap "$usermodmap"
-fi
-
-# start some nice programs
+if [ -f $sysresources ]; then xrdb -merge $sysresources; fi
+if [ -f $sysmodmap ]; then xmodmap $sysmodmap; fi
+if [ -f "$userresources" ]; then xrdb -merge "$userresources"; fi
+if [ -f "$usermodmap" ]; then xmodmap "$usermodmap"; fi
 
 if [ -d /etc/X11/xinit/xinitrc.d ] ; then
  for f in /etc/X11/xinit/xinitrc.d/?*.sh ; do
@@ -48,56 +24,15 @@ if [ -d /etc/X11/xinit/xinitrc.d ] ; then
  unset f
 fi
 
-# DWM Status
-#dwmstatus 2>&1 >/dev/null &
-#/home/ruud/dwm-bar/dwm_bar.sh &
-/usr/local/bin/dwmblocks &
-
-# Keyboard Layout
-#setxkbmap us &
-
-# Display resolution
-#xrandr --output DP-0 --auto --left-of DP-2 &
-#xrandr --output Virtual-1 --mode 3840x2160 &
-
-# Compositor
-picom -f & #--legacy-backends & # legacy backends toegevoegd om rare artifacten te voorkomen?
-
-# Wallpaper
+# Eenmalige spullen (geen herstart bij afsluiten)
 nitrogen --restore &
+flameshot &
+pavucontrol &
 
-# Nightlight redshift
-#redshift -l 48:4 &
-#redshift -P -O 3000
-redshift &
-
-# Owncloud client
-#owncloud &
+# Screensaver/DPMS uit (op desktop; op laptop eventueel weglaten)
 xset s off
 xset s noblank
 xset -dpms
 
-# Powermanagement
-#powerkit &
-
-# Notifications
-dunst &
-
-#pcmanfm &
-#firefox &
-#element-desktop &
-#telegram-desktop &
-#thunderbird &
-#alacritty &
-pavucontrol &
-flameshot &
-
-#(sleep 5 && firefox) &
-
-# Loop
-while true; do
-	dwm >/dev/null 2>&1
-done
-
-# Execute DWM
+# DWM (start zelf: dunst, picom, redshift, dwmblocks)
 exec dwm
