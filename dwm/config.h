@@ -1072,9 +1072,17 @@ static const Key keys[] = {
 	#endif // KEYMODES_PATCH
 	{ MODKEY,                       XK_p,          spawn,                  {.v = dmenucmd } },
 	/* volume keys (PipeWire/PulseAudio via pactl + OSD via dunst) */
-	{ 0,                            XF86XK_AudioRaiseVolume, spawn,              SHCMD("pactl set-sink-volume @DEFAULT_SINK@ +5%; notify-send -t 1500 -h string:x-dunst-stack-tag volume Volume \"$(pactl get-sink-volume @DEFAULT_SINK@ | grep -oE '[0-9]+%' | head -1)\"") },
-	{ 0,                            XF86XK_AudioLowerVolume, spawn,              SHCMD("pactl set-sink-volume @DEFAULT_SINK@ -5%; notify-send -t 1500 -h string:x-dunst-stack-tag volume Volume \"$(pactl get-sink-volume @DEFAULT_SINK@ | grep -oE '[0-9]+%' | head -1)\"") },
-	{ 0,                            XF86XK_AudioMute,        spawn,              SHCMD("pactl set-sink-mute @DEFAULT_SINK@ toggle; notify-send -t 1500 -h string:x-dunst-stack-tag volume Volume \"$(pactl get-sink-mute @DEFAULT_SINK@ | grep -oE '(muted|unmuted)')\"") },
+	{ 0,                            XF86XK_AudioRaiseVolume, spawn,              SHCMD("pactl set-sink-volume @DEFAULT_SINK@ +5%; notify-send -t 1500 -h string:x-dunst-stack-tag:volume Volume \"$(pactl get-sink-volume @DEFAULT_SINK@ | grep -oE '[0-9]+%' | head -1)\"") },
+	{ 0,                            XF86XK_AudioLowerVolume, spawn,              SHCMD("pactl set-sink-volume @DEFAULT_SINK@ -5%; notify-send -t 1500 -h string:x-dunst-stack-tag:volume Volume \"$(pactl get-sink-volume @DEFAULT_SINK@ | grep -oE '[0-9]+%' | head -1)\"") },
+	{ 0,                            XF86XK_AudioMute,        spawn,              SHCMD("pactl set-sink-mute @DEFAULT_SINK@ toggle; notify-send -t 1500 -h string:x-dunst-stack-tag:volume Volume \"$(pactl get-sink-mute @DEFAULT_SINK@ | grep -oE '(muted|unmuted)')\"") },
+	/* volume via gewone toetsen. De Kinesis Freestyle2 heeft zijn multimediafuncties
+	   als blauwe secondary actions op F8-F11 (mute/vol-./vol+/calc); die HID-interface
+	   wordt door hid-generic niet geinterpreteerd, dus zonder userspace-driver
+	   (kfreestyle2d) komt er geen keysym bij X aan. Win+Alt is vrij (alleen j/k
+	   in gebruik), dus volume krijgt hier een normale combinatie. */
+	{ MODKEY|Mod1Mask,              XK_Up,         spawn,              SHCMD("pactl set-sink-volume @DEFAULT_SINK@ +5%; notify-send -t 1500 -h string:x-dunst-stack-tag:volume Volume \"$(pactl get-sink-volume @DEFAULT_SINK@ | grep -oE '[0-9]+%' | head -1)\"") },
+	{ MODKEY|Mod1Mask,              XK_Down,       spawn,              SHCMD("pactl set-sink-volume @DEFAULT_SINK@ -5%; notify-send -t 1500 -h string:x-dunst-stack-tag:volume Volume \"$(pactl get-sink-volume @DEFAULT_SINK@ | grep -oE '[0-9]+%' | head -1)\"") },
+	{ MODKEY|Mod1Mask,              XK_m,          spawn,              SHCMD("pactl set-sink-mute @DEFAULT_SINK@ toggle; notify-send -t 1500 -h string:x-dunst-stack-tag:volume Volume \"$(pactl get-sink-mute @DEFAULT_SINK@ | grep -oE '(muted|unmuted)')\"") },
 	{ MODKEY|ShiftMask,             XK_Return,     spawn,                  {.v = termcmd } },
 	#if RIODRAW_PATCH
 	{ MODKEY|ControlMask,           XK_p,          riospawnsync,           {.v = dmenucmd } },
@@ -1177,23 +1185,25 @@ static const Key keys[] = {
 	{ MODKEY|ShiftMask|ControlMask, XK_a,          updateinset,            {.v = &default_inset } },
 	#endif // INSETS_PATCH
 	{ MODKEY,                       XK_Return,     zoom,                   {0} },
+	/* gaps: Win+Alt (niet MODKEY|Mod4Mask — dat is identiek aan MODKEY en
+	   botsde met tags 6-9/0, MOD+u en MOD+i) */
 	#if VANITYGAPS_PATCH
-	{ MODKEY|Mod4Mask,              XK_u,          incrgaps,               {.i = +1 } },
-	{ MODKEY|Mod4Mask|ShiftMask,    XK_u,          incrgaps,               {.i = -1 } },
-	{ MODKEY|Mod4Mask,              XK_i,          incrigaps,              {.i = +1 } },
-	{ MODKEY|Mod4Mask|ShiftMask,    XK_i,          incrigaps,              {.i = -1 } },
-	{ MODKEY|Mod4Mask,              XK_o,          incrogaps,              {.i = +1 } },
-	{ MODKEY|Mod4Mask|ShiftMask,    XK_o,          incrogaps,              {.i = -1 } },
-	{ MODKEY|Mod4Mask,              XK_6,          incrihgaps,             {.i = +1 } },
-	{ MODKEY|Mod4Mask|ShiftMask,    XK_6,          incrihgaps,             {.i = -1 } },
-	{ MODKEY|Mod4Mask,              XK_7,          incrivgaps,             {.i = +1 } },
-	{ MODKEY|Mod4Mask|ShiftMask,    XK_7,          incrivgaps,             {.i = -1 } },
-	{ MODKEY|Mod4Mask,              XK_8,          incrohgaps,             {.i = +1 } },
-	{ MODKEY|Mod4Mask|ShiftMask,    XK_8,          incrohgaps,             {.i = -1 } },
-	{ MODKEY|Mod4Mask,              XK_9,          incrovgaps,             {.i = +1 } },
-	{ MODKEY|Mod4Mask|ShiftMask,    XK_9,          incrovgaps,             {.i = -1 } },
-	{ MODKEY|Mod4Mask,              XK_0,          togglegaps,             {0} },
-	{ MODKEY|Mod4Mask|ShiftMask,    XK_0,          defaultgaps,            {0} },
+	{ MODKEY|Mod1Mask,              XK_u,          incrgaps,               {.i = +1 } },
+	{ MODKEY|Mod1Mask|ShiftMask,    XK_u,          incrgaps,               {.i = -1 } },
+	{ MODKEY|Mod1Mask,              XK_i,          incrigaps,              {.i = +1 } },
+	{ MODKEY|Mod1Mask|ShiftMask,    XK_i,          incrigaps,              {.i = -1 } },
+	{ MODKEY|Mod1Mask,              XK_o,          incrogaps,              {.i = +1 } },
+	{ MODKEY|Mod1Mask|ShiftMask,    XK_o,          incrogaps,              {.i = -1 } },
+	{ MODKEY|Mod1Mask,              XK_6,          incrihgaps,             {.i = +1 } },
+	{ MODKEY|Mod1Mask|ShiftMask,    XK_6,          incrihgaps,             {.i = -1 } },
+	{ MODKEY|Mod1Mask,              XK_7,          incrivgaps,             {.i = +1 } },
+	{ MODKEY|Mod1Mask|ShiftMask,    XK_7,          incrivgaps,             {.i = -1 } },
+	{ MODKEY|Mod1Mask,              XK_8,          incrohgaps,             {.i = +1 } },
+	{ MODKEY|Mod1Mask|ShiftMask,    XK_8,          incrohgaps,             {.i = -1 } },
+	{ MODKEY|Mod1Mask,              XK_9,          incrovgaps,             {.i = +1 } },
+	{ MODKEY|Mod1Mask|ShiftMask,    XK_9,          incrovgaps,             {.i = -1 } },
+	{ MODKEY|Mod1Mask,              XK_0,          togglegaps,             {0} },
+	{ MODKEY|Mod1Mask|ShiftMask,    XK_0,          defaultgaps,            {0} },
 	#endif // VANITYGAPS_PATCH
 	#if ALT_TAB_PATCH
 	{ Mod1Mask,                     XK_Tab,        alttabstart,            {0} },

@@ -20,11 +20,14 @@ Persoonlijke dwm-desktopopzet (Arch), versiebeheerd zodat verbeteringen traceerb
 - `MOD+p` — dmenu
 - `MOD+s` / `MOD+grave` — scratchpad-terminal (alacritty); `MOD+Ctrl+s` plakt actief venster in scratchpad, `MOD+Shift+s` = flameshot (blijft)
 - `MOD+Shift+Return` — alacritty (terminal)
-- Volumeknoppen — pactl omhoog/omlaag/dempen
+- Volume — `MOD+Alt+↑` / `↓` / `m` (pactl + OSD via dunst). De blauwe F8–F11-functies van de
+  Kinesis Freestyle2 leveren onder Linux geen keysym (hid-generic interpreteert die HID-interface
+  niet), dlatego volume een gewone combinatie is; de XF86-regels blijven staan voor een gewoon toetsenbord
 - `MOD+Shift+j/k` — movestack (focus blijft, stack roteert)
 - `MOD+Shift+h/l/o` — cfact groter/kleiner/reset
-- `MOD+b` — bar aan/uit, `MOD+Shift+c` — venster sluiten, `MOD+Shift+q` — dwm afsluiten
-- `MOD+Mod4+u/i/o/6-0` — gap-bediening (vanitygaps)
+- `MOD+b` — bar aan/uit, `MOD+Shift+c` — venster sluiten, `MOD+Shift+r` — dwm herstarten (live), `MOD+Shift+q` — dwm afsluiten
+- `MOD+Alt+u/i/o/6-0` — gap-bediening (vanitygaps). Let op: dit was `MOD+Mod4+…`, maar dat is
+  identiek aan `MOD` omdat `MODKEY` al `Mod4Mask` is; die regels botsen met tags 6–9/0 en `MOD+u/i`
 - Elke tag onthoudt eigen layout/scratchpad-state (pertag)
 
 ## Hardware-agnostisch overzetten
