@@ -16,6 +16,16 @@ De scripts in `~/dwm-setup/dwmblockscripts/` zijn de **bron**; dwmblocks roept
 altijd de kopie in `/opt/dwmblocks/` aan. Na een wijziging in `~/` dus opnieuw
 kopiëren naar `/opt/dwmblocks/`, anders ziet u niets veranderen.
 
+De repo mag overal staan, maar alle opdrachten hier gaan uit van `~/dwm-setup`.
+Staat hij elders, maak dan één symlink:
+
+```sh
+ln -s ~/Ergens/Anders/dwm-setup ~/dwm-setup
+```
+
+Op deze machine is dat al gedaan: `~/dwm-setup` is zo'n symlink naar
+`~/Documents/Strata/Workspace/dwm-setup`.
+
 ---
 
 ## 0. Uitgangspunt
