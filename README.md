@@ -42,24 +42,36 @@ met sensor-voorkeur en weerlocaties. Alles anders staat in `config/common.sh`.
 
 ## Installatie
 
+De volledige handleiding voor een schone Arch-install staat in
+[`INSTALL.md`](INSTALL.md): stap voor stap, met elke opdracht beginend in `~/`
+dus zonder twijfel over paden. Hier de korte versie (uitgangspunt: u staat in
+`~/dwm-setup`):
+
 ```sh
 # dwm
-cd dwm && sudo make install
+cd ~/dwm-setup/dwm && sudo make install
 
 # dmenu
-cd dmenu && sudo make install
+cd ~/dwm-setup/dmenu && sudo make install
 
 # dwmblocks + scripts + config (scripts verwachten /opt/dwmblocks/)
-cd dwmblocks && sudo make install
+cd ~/dwm-setup/dwmblocks && sudo make install
 sudo mkdir -p /opt/dwmblocks
-sudo cp ../dwmblockscripts/* /opt/dwmblocks/
-sudo cp -r ../config /opt/dwmblocks/config
+sudo cp ~/dwm-setup/dwmblockscripts/* /opt/dwmblocks/
+sudo cp -r ~/dwm-setup/config /opt/dwmblocks/config
+sudo chmod 755 /opt/dwmblocks/sb-* /opt/dwmblocks/pacupdate /opt/dwmblocks/buienradar
+
+# xinitrc
+cd ~/dwm-setup && cp xinitrc ~/.xinitrc && chmod +x ~/.xinitrc
 ```
 
-Op een nieuwe machine: na `git clone` eerst `cp config/hosts/VOORBEELD config/hosts/<hostname>`
+Op een nieuwe machine: na `git clone` eerst `cp ~/dwm-setup/config/hosts/VOORBEELD ~/dwm-setup/config/hosts/$(hostname)`
 aanpassen en dan hierboven installeren.
 
 ## Synchronisatie
 
-De mappen in `~` (`~/dwm`, `~/dwmblocks`, `~/dwmblockscripts`) zijn de werkkopieën.
-Wijzigingen hierin hier vastleggen (of straks omkeren: deze repo als bron gebruiken).
+Deze repo is de bron. De mappen `~/dwm`, `~/dwmblocks` en `~/dwmblockscripts`
+die hier ooit uit kwamen, zijn niet meer actueel: wat telt staat in
+`~/dwm-setup/` en de draaiende kopieën staan in `/usr/local/bin/` (binaries)
+en `/opt/dwmblocks/` (scripts + config). Na een wijziging in `~/dwm-setup/`
+dat bestand opnieuw kopiëren of installeren, anders verandert er niets.
