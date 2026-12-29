@@ -26,8 +26,8 @@ case "$SLOT" in
 esac
 [ -n "$LOC" ] || exit 0
 
-CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/dwmblocks-weather"
-mkdir -p "$CACHE_DIR"
+CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/dwmblocks"
+mkdir -p "$CACHE_DIR" 2>/dev/null || CACHE_DIR="${TMPDIR:-/tmp}/dwmblocks"
 CACHE="$CACHE_DIR/$(echo "$LOC" | tr ' /' '__').json"
 
 # Eerlijk naar wttr.in: hooguit eens per 15 min een haal, ongeacht het

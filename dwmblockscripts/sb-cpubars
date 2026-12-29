@@ -5,8 +5,11 @@
 # Each bar represents amount of load on one core since
 # last run.
 
-# Cache in tmpfs to improve speed and reduce SSD load
-cache=cpubarscache
+# Cache in de cache-map (tmpfs-vriendelijk, geen SSD-slijtage). Absoluut pad:
+# dwmblocks start blokken met $HOME als werkmap, dus een relatieve naam
+# ("cpubarscache") schreep het bestand in de home directory.
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/dwmblocks/cpubars"
+mkdir -p "${cache%/*}" 2>/dev/null || cache="${TMPDIR:-/tmp}/dwmblocks-cpubars"
 
 # id total idle
 stats=$(awk '/cpu[0-9]+/ {printf "%d %d %d\n", substr($1,4), ($2 + $3 + $4 + $5), $5 }' /proc/stat)
@@ -18,8 +21,9 @@ echo "$stats" | while read -r row; do
 	total=${rest%% *}
 	idle=${rest##* }
 
-	case "$(echo "$old" | awk '{if ($1 == id)
-		printf "%d\n", (1 - (idle - $3)  / (total - $2))*100 /12.5}' \
+	case "$(echo "$old" | awk '{if ($1 == id) {
+		d = total - $2
+		printf "%d\n", (d > 0) ? (1 - (idle - $3)/d)*100/12.5 : 0 }}' \
 		id="$id" total="$total" idle="$idle")" in
 
 		"0") printf "▁";;
