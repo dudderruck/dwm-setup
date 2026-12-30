@@ -50,7 +50,10 @@ show nothing when `WEER_LOC1/2` is empty, `pacupdate` falls away outside Arch.
 
 Per machine there is one file `config/hosts/<hostname>` (see
 `config/hosts/VOORBEELD`) with the sensor preference and the weather
-locations. Everything else is in `config/common.sh`.
+locations. Everything else is in `config/common.sh`. `TEMP_SENSOR` must hold
+the full chip name as `sensors` prints it (`k10temp-pci-00c3`,
+`coretemp-isa-0000`); a short name such as `k10temp` never matches and the
+block then shows another sensor.
 
 That file says *what* a block measures, never *which* blocks exist — the bar
 shows exactly what is listed in `dwmblocks/blocks.h`. On a laptop the battery

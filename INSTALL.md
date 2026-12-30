@@ -105,18 +105,61 @@ echo 'export EDITOR=nano VISUAL=nano' >> ~/.bashrc
 
 `config/hosts/<hostname>` must be named exactly like the output of `hostname`,
 otherwise everything falls back to `config/common.sh`. That file holds
-`TEMP_SENSOR`, `WEER_LOC1`, `WEER_LOC2`, `BUIEN_LAT`, `BUIEN_LON`. Sensor names
-are listed by:
+`TEMP_SENSOR`, `WEER_LOC1`, `WEER_LOC2`, `BUIEN_LAT`, `BUIEN_LON`.
+
+**Which sensor name to fill in.** List the sensors with `sensors` (run it from
+anywhere, it does not depend on this repo). On this desktop that reads,
+abridged:
+
+```
+gigabyte_wmi-virtual-0        <- motherboard; not the CPU
+Adapter: Virtual device
+temp1:        +39.0°C
+temp3:        +86.0°C
+
+acpitz-acpi-0                 <- ACPI thermal zone; rarely the CPU
+Adapter: ACPI interface
+temp1:        +16.8°C
+
+k10temp-pci-00c3              <- the CPU: this name goes in TEMP_SENSOR
+Adapter: PCI adapter
+Tctl:         +86.6°C
+Tccd1:        +86.0°C
+```
+
+The name is the line *above* `Adapter:`, used in full — so the file becomes:
 
 ```sh
-cd ~/dwm-setup
-sensors | grep -E "^[a-z0-9]+-"
+# config/hosts/fractal
+TEMP_SENSOR="k10temp-pci-00c3"
+WEER_LOC1="Burum"
+WEER_LOC2="Pecs"
+```
+
+On an Intel laptop the equivalent line is usually `coretemp-isa-0000`, on a
+laptop with the zenpower driver `zenpower-pci-00c3`. The short family name
+(`coretemp`, `k10temp`) never matches, and sb-temp then silently falls back to
+another sensor. Measured on this machine:
+
+| `TEMP_SENSOR` | block shows | |
+|---|---|---|
+| `k10temp-pci-00c3` | `+88.4°C` | correct: the CPU |
+| `k10temp` | `+39.0°C` | wrong: the motherboard |
+| `""` (empty) | first of Tccd1 / Tctl / Tdie / Package id 0 / temp1 | usually fine |
+
+Check it once before continuing, and compare with the `Tctl`/`Tdie`/`Package id 0`
+line from `sensors`:
+
+```sh
+sh /opt/dwmblocks/sb-temp
 ```
 
 **What step 3 is not.** It does not decide which blocks appear in the bar. It
-only fills in *what a block should measure*. With a wrong `TEMP_SENSOR` the
-temperature block goes empty; the battery block needs nothing here at all, it
-works on any laptop as soon as it is listed in `blocks.h` (step 7b).
+only fills in *what a block should measure*. A wrong `TEMP_SENSOR` does not
+empty the temperature block, it quietly shows another sensor (see the table
+above); a machine with no usable sensor at all prints nothing. The battery block
+needs nothing here at all, it works on any laptop as soon as it is listed in
+`blocks.h` (step 7b).
 
 ## 4. Font for the bar icons
 
