@@ -15,5 +15,6 @@
 # ("Core 0" and up) are deliberately ignored.
 TEMP_SENSOR=""
 
-WEER_LOC1="Delft"
-WEER_LOC2=""                  # empty = this weather block drops away
+# Locations for the two weather blocks (wttr.in names).
+WEATHER_LOC1="Delft"
+WEATHER_LOC2=""               # empty = this weather block drops away

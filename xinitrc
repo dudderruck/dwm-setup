@@ -1,11 +1,11 @@
 #!/bin/sh
 #
-# xinitrc voor deze setup — kopieer naar ~/.xinitrc
+# xinitrc for this setup — copy it to ~/.xinitrc
 #
-# Langlopende services (dunst, picom, redshift, dwmblocks) starten voortaan
-# via de autostart[]-lijst in dwm/config.h (cool_autostart-patch): dwm houdt
-# ze live en start ze automatisch opnieuw. Hier staan alleen de eenmalige
-# dingen. Geen while-lus meer: MOD+Shift+q sluit dwm netjes af.
+# Long-running services (dunst, picom, redshift, dwmblocks) start through the
+# autostart[] list in dwm/config.h (cool_autostart patch): that list runs once,
+# when dwm starts, and dwm does not restart those processes. Only one-off items
+# live here. No while-loop any more: MOD+Shift+q quits dwm cleanly.
 
 userresources=$HOME/.Xresources
 usermodmap=$HOME/.Xmodmap
@@ -24,28 +24,29 @@ if [ -d /etc/X11/xinit/xinitrc.d ] ; then
  unset f
 fi
 
-# Eenmalige spullen (geen herstart bij afsluiten)
-# Achtergrond: feh leest het pad uit ~/.config/wallpaper (één regel).
-# Zonder die regel of zonder bestand wordt er niets gezet en blijft de
-# achtergrond zwart; zie INSTALL.md stap 10.
+# One-off items (nothing is restarted on exit)
+# Background: feh reads the path from ~/.config/wallpaper (a single line).
+# Without that line or without the file nothing is set and the background
+# stays black; see INSTALL.md step 10.
 wallpaper=$(cat ~/.config/wallpaper 2>/dev/null)
-# Twee schermen van 3840x2160 naast elkaar (totaal 7680x2160): zonder
-# --no-xinerama vult feh elk scherm apart, met die vlag wordt één beeld over
-# alle 7680 px uitgerekt en ziet een 3840x2160 foto er wazig/uitgerekt uit.
+# Two 3840x2160 screens side by side (7680x2160 in total): without
+# --no-xinerama feh fills each screen separately, with that flag one image is
+# stretched over all 7680 px and a 3840x2160 photo looks blurry/stretched.
 [ -f "$wallpaper" ] && feh --bg-fill "$wallpaper" &
 flameshot &
 pavucontrol &
 
-# Screensaver/DPMS uit (op desktop; op laptop eventueel weglaten)
+# Screensaver/DPMS off (desktop; on a laptop you may want to leave this out)
 xset s off
 xset s noblank
 xset -dpms
 
-# Secret service (org.freedesktop.secrets) voor o.a. de Nextcloud-client:
-# zonder keyring kan Nextcloud zijn webflow-token niet opvragen en opent bij
-# elke start (ook via de Nautilus-extensie) de browser voor een nieuwe login.
+# Secret service (org.freedesktop.secrets), needed by the Nextcloud client
+# among others: without a keyring Nextcloud cannot request its webflow token
+# and opens the browser for a new login at every start (also through the
+# Nautilus extension).
 command -v gnome-keyring-daemon >/dev/null 2>&1 && \
   eval "$(gnome-keyring-daemon --start --components=secrets)"
 
-# DWM (start zelf: dunst, picom, redshift, dwmblocks)
+# DWM (starts these itself: dunst, picom, redshift, dwmblocks)
 exec dwm

@@ -1,5 +1,5 @@
-# hosts/fractal — desktop (Ryzen, geen batterij)
+# hosts/fractal — desktop (Ryzen, no battery)
 
 TEMP_SENSOR="k10temp-pci-00c3"
-WEER_LOC1="Burum"
-WEER_LOC2="Pecs"
+WEATHER_LOC1="Burum"
+WEATHER_LOC2="Pecs"

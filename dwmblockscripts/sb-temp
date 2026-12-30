@@ -1,7 +1,7 @@
 #!/bin/sh
-# CPU-temperatuur, hardware-agnostisch.
-# Printt niets als er geen bruikbare sensor gevonden wordt.
-# Voorkeurs-sensor staat in config (TEMP_SENSOR), anders automatische detectie.
+# CPU temperature, hardware-agnostic.
+# Prints nothing when no usable sensor is found.
+# Preferred sensor comes from the config (TEMP_SENSOR), otherwise auto-detect.
 
 for HOSTCONF in "$DWMSETUP_CONF" "$(dirname "$0")/config" "$(dirname "$0")/../config" /opt/dwmblocks/config; do
 	[ -f "$HOSTCONF/host.sh" ] && { . "$HOSTCONF/host.sh"; break; }
@@ -10,10 +10,10 @@ done
 command -v sensors >/dev/null || exit 0
 
 sensors 2>/dev/null | awk -v pref="$TEMP_SENSOR" '
-	# Chipregel: een regel zonder dubbele punt, bv. "coretemp-isa-0000".
+	# Chip line: a line without a colon, e.g. "coretemp-isa-0000".
 	$0 !~ /:/ { if (NF) chip = $1; next }
-	# Temperatuurlabel: alles vóór de eerste dubbele punt. "Package id 0"
-	# bestaat uit vier velden, dus niet $1 gebruiken maar de hele regel.
+	# Temperature label: everything before the first colon. "Package id 0"
+	# is four fields, so use the whole line instead of $1.
 	{
 		label = $0; sub(/:.*/, "", label); sub(/^[ \t]+/, "", label)
 		if (label !~ /^(Tccd1|Tctl|Tdie|Package id 0|temp[0-9]+)$/) next
@@ -23,6 +23,7 @@ sensors 2>/dev/null | awk -v pref="$TEMP_SENSOR" '
 		else if (preferred && !any) any = val
 		else if (!any && val) any = val
 	}
-	# De regels "Core 0" t/m "Core N" (coretemp) en "temp2" e.d. (moederbord)
-	# worden bewust overgeslagen: de pakkettemperatuur is wat de balk toont.
+	# The lines "Core 0" up to "Core N" (coretemp) and "temp2" etc.
+	# (motherboard) are skipped on purpose: the package temperature is what
+	# the bar shows.
 	END { out = (found ? found : any); if (out) print out }'

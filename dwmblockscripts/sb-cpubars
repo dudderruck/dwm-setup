@@ -1,23 +1,23 @@
 #!/bin/bash
 
-# CPU-belasting per core, als braille: 16 cores in 2 tekens.
+# CPU load per core, as braille: 16 cores in 2 characters.
 #
-# Een braille-cel heeft 8 punten, dus twee cores-kolommen per teken:
-#   links  = dots 1,2,3,7  -> cores 1,2,3,4   (boven -> beneden)
-#   rechts = dots 4,5,6,8  -> cores 5,6,7,8
-# Kern 9-16 staat in het tweede teken. Een punt brandt als die core sinds
-# de vorige run boven CPU_DREMPEL% belast was; de schaal (0..8) zoals in de
-# balk-versie past niet in aan/uit, dus de drempel is instelbaar:
-#   CPU_DREMPEL=40 sb-cpubars     (of in ~/.config/environment.d)
+# A braille cell has 8 dots, so two core columns per character:
+#   left  = dots 1,2,3,7  -> cores 1,2,3,4   (top -> bottom)
+#   right = dots 4,5,6,8  -> cores 5,6,7,8
+# Cores 9-16 are in the second character. A dot lights up when that core was
+# busy above CPU_THRESHOLD% since the previous run; the scale (0..8) used by
+# the bar-graph version does not fit on/off, so the threshold is adjustable:
+#   CPU_THRESHOLD=40 sb-cpubars     (or in ~/.config/environment.d)
 #
-# Let op: het balk-font moet braille dekken. "monospace" (Noto Sans Mono)
-# heeft die glyphs NIET; "Adwaita Mono" wel (dwm/config.h fonts[]).
+# Note: the bar font must cover braille. "monospace" (Noto Sans Mono) does
+# NOT have those glyphs; "Adwaita Mono" does (dwm/config.h fonts[]).
 
-CPU_DREMPEL="${CPU_DREMPEL:-25}"
+CPU_THRESHOLD="${CPU_THRESHOLD:-${CPU_DREMPEL:-25}}"   # CPU_DREMPEL: old name
 
-# Cache in de cache-map (tmpfs-vriendelijk, geen SSD-slijtage). Absoluut pad:
-# dwmblocks start blokken met $HOME als werkmap, dus een relatieve naam
-# ("cpubarscache") schreep het bestand in de home directory.
+# Cache in the cache directory (tmpfs-friendly, no SSD wear). Absolute path:
+# dwmblocks starts blocks with $HOME as working directory, so a relative name
+# ("cpubarscache") used to write the file into the home directory.
 cache="${XDG_CACHE_HOME:-$HOME/.cache}/dwmblocks/cpubars"
 mkdir -p "${cache%/*}" 2>/dev/null || cache="${TMPDIR:-/tmp}/dwmblocks-cpubars"
 
@@ -25,10 +25,10 @@ mkdir -p "${cache%/*}" 2>/dev/null || cache="${TMPDIR:-/tmp}/dwmblocks-cpubars"
 stats=$(awk '/cpu[0-9]+/ {printf "%d %d %d\n", substr($1,4), ($2 + $3 + $4 + $5), $5 }' /proc/stat)
 [ -f "$cache" ] || printf '%s\n' "$stats" > "$cache"
 
-# Eén awk-pass: delta per core ten opzichte van de vorige run, en de
-# bitwaarden optellen per cel. awk geeft de celpunten terug als decimale
-# getallen; de UTF-8-bytes maakt bash van (printf \u is bash, niet POSIX).
-cells=$(printf '%s\n' "$stats" | awk -v old="$(cat "$cache")" -v thr="$CPU_DREMPEL" '
+# One awk pass: delta per core compared with the previous run, and add up the
+# bit values per cell. awk returns the cell dots as decimal numbers; bash
+# makes the UTF-8 bytes of them (printf \u is bash, not POSIX).
+cells=$(printf '%s\n' "$stats" | awk -v old="$(cat "$cache")" -v thr="$CPU_THRESHOLD" '
 	BEGIN {
 		n = split(old, O, "\n")
 		for (i = 1; i <= n; i++) { split(O[i], a, " "); T[a[1]] = a[2]; I[a[1]] = a[3] }
@@ -48,9 +48,9 @@ cells=$(printf '%s\n' "$stats" | awk -v old="$(cat "$cache")" -v thr="$CPU_DREMP
 
 out=""
 while read -r v; do
-	# Braille-cel n is U+2800+n. UTF-8 daarvan: E2, A0+(n/64), 80+(n%64).
-	# (Eén octal-escape voor de som kan niet: die mag maximaal 3 octale
-	#  cijfers hebben, en 0x80+255 is 01417.)
+	# Braille cell n is U+2800+n. Its UTF-8 bytes: E2, A0+(n/64), 80+(n%64).
+	# (A single octal escape for the sum is impossible: it may hold at most 3
+	#  octal digits, and 0x80+255 is 01417.)
 	out="$out$(printf '%b' "\\342\\$(printf '%03o' "$((0xA0 + v / 64))")\\$(printf '%03o' "$((0x80 + v % 64))")")"
 done <<< "$cells"
 printf '%s\n' "$out"

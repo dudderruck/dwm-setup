@@ -179,18 +179,18 @@ static void (*bartabmonfns[])(Monitor *) = { NULL /* , customlayoutfn */ };
 #if BAR_PANGO_PATCH
 static const char font[]                 = "monospace 10";
 #else
-/* Derde font: "Adwaita Mono" dekt de braille-glyphs (U+2800-28FF) die
- * sb-cpubars tekent. "monospace" (Noto Sans Mono) heeft die glyphs niet, en
- * Xft valt per teken terug op de volgende font in deze lijst (drw.c).
- * Grootte 14, niet 10: braille-punten vullen hun em-box niet, dus bij 10pt
- * zijn het onleesbare speldenknoppen. De balkhoogte volgt fonts[0]
- * (bh = drw->fonts->h + 2), dus dit font maakt de balk niet hoger.
- * 14pt = 32px op deze server (162 dpi) en drw.c:578 centreert de run in de
- * 33px balk: de inkt van de cel reikt dan tot y=31, dus net volledig.
- * Gemeten met fonts/braille-maten.py: 15pt raakt de rand, 16pt en grover
- * wordt boven én onder afgekapt (daarom was 20pt een blob). 14pt is ook de maat die met
- * het testblok in de balk gekozen is: net volledig, 15pt en grover loopt uit
- * de balk. */
+/* Third font: "Adwaita Mono" covers the braille glyphs (U+2800-28FF) drawn
+ * by sb-cpubars. "monospace" (Noto Sans Mono) does not have those glyphs, and
+ * Xft falls back per character to the next font in this list (drw.c).
+ * Size 14, not 10: braille dots do not fill their em box, so at 10pt they are
+ * unreadable pinpricks. The bar height follows fonts[0]
+ * (bh = drw->fonts->h + 2), so this font does not make the bar taller.
+ * 14pt = 32px on this server (162 dpi) and drw.c:578 centres the run in the
+ * 33px bar: the ink of the cell then reaches y=31, so just fully inside.
+ * Measured with fonts/braille-maten.py: 15pt touches the edge, 16pt and larger
+ * is cut off at the top AND bottom (which is why 20pt was a blob). 14pt is
+ * also the size chosen with the test block in the bar: just fully inside,
+ * 15pt and larger sticks out of the bar. */
 static const char *fonts[]               = { "monospace:size=10", "Material Design Icons:size=12", "Adwaita Mono:size=14" };
 #endif // BAR_PANGO_PATCH
 static const char dmenufont[]            = "monospace:size=10";
@@ -1083,17 +1083,17 @@ static const Key keys[] = {
 	{ MODKEY,                       XK_Escape,     setkeymode,             {.ui = COMMANDMODE} },
 	#endif // KEYMODES_PATCH
 	{ MODKEY,                       XK_p,          spawn,                  {.v = dmenucmd } },
-	/* volume keys (PipeWire/PulseAudio via pactl). Er gaat geen dunst-melding
-	   meer uit: het volume staat permanent rechts in de balk via het
-	   sb-volume-blok, dat hier op SIGRTMIN+10 wordt bijgewerkt. */
+	/* volume keys (PipeWire/PulseAudio via pactl). No dunst notification
+	   any more: the volume is permanently on the right of the bar through
+	   the sb-volume block, which is refreshed here with SIGRTMIN+10. */
 	{ 0,                            XF86XK_AudioRaiseVolume, spawn,              SHCMD("pactl set-sink-volume @DEFAULT_SINK@ +5%; pkill -RTMIN+10 dwmblocks") },
 	{ 0,                            XF86XK_AudioLowerVolume, spawn,              SHCMD("pactl set-sink-volume @DEFAULT_SINK@ -5%; pkill -RTMIN+10 dwmblocks") },
 	{ 0,                            XF86XK_AudioMute,        spawn,              SHCMD("pactl set-sink-mute @DEFAULT_SINK@ toggle; pkill -RTMIN+10 dwmblocks") },
-	/* volume via gewone toetsen. De Kinesis Freestyle2 heeft zijn multimediafuncties
-	   als blauwe secondary actions op F8-F11 (mute/vol-./vol+/calc); die HID-interface
-	   wordt door hid-generic niet geinterpreteerd, dus zonder userspace-driver
-	   (kfreestyle2d) komt er geen keysym bij X aan. Win+Alt is vrij (alleen j/k
-	   in gebruik), dus volume krijgt hier een normale combinatie. */
+	/* volume through ordinary keys. The Kinesis Freestyle2 has its multimedia
+	   functions as blue secondary actions on F8-F11 (mute/vol-/vol+/calc); that
+	   HID interface is not interpreted by hid-generic, so without a userspace
+	   driver (kfreestyle2d) no keysym reaches X. Win+Alt is free (only j/k
+	   in use), so volume gets a normal combination here. */
 	{ MODKEY|Mod1Mask,              XK_Up,         spawn,              SHCMD("pactl set-sink-volume @DEFAULT_SINK@ +5%; pkill -RTMIN+10 dwmblocks") },
 	{ MODKEY|Mod1Mask,              XK_Down,       spawn,              SHCMD("pactl set-sink-volume @DEFAULT_SINK@ -5%; pkill -RTMIN+10 dwmblocks") },
 	{ MODKEY|Mod1Mask,              XK_m,          spawn,              SHCMD("pactl set-sink-mute @DEFAULT_SINK@ toggle; pkill -RTMIN+10 dwmblocks") },
@@ -1199,8 +1199,8 @@ static const Key keys[] = {
 	{ MODKEY|ShiftMask|ControlMask, XK_a,          updateinset,            {.v = &default_inset } },
 	#endif // INSETS_PATCH
 	{ MODKEY,                       XK_Return,     zoom,                   {0} },
-	/* gaps: Win+Alt (niet MODKEY|Mod4Mask — dat is identiek aan MODKEY en
-	   botsde met tags 6-9/0, MOD+u en MOD+i) */
+	/* gaps: Win+Alt (not MODKEY|Mod4Mask — that is identical to MODKEY and
+	   collided with tags 6-9/0, MOD+u and MOD+i) */
 	#if VANITYGAPS_PATCH
 	{ MODKEY|Mod1Mask,              XK_u,          incrgaps,               {.i = +1 } },
 	{ MODKEY|Mod1Mask|ShiftMask,    XK_u,          incrgaps,               {.i = -1 } },

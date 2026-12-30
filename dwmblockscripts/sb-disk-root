@@ -1,12 +1,12 @@
 #!/bin/sh
 
-# Statusbalk-module voor schijfruimte, altijd in terabyte.
-# $1 is het mountpoint; zonder argument wordt / aangenomen.
+# Statusbar module for disk space, always in terabytes.
+# $1 is the mount point; without an argument / is assumed.
 #
-# Altijd T, ook als de schijf kleiner is: df -h wisselt van eenheid ("916G"
-# tegenover "1.8T"), en die wisselende breedte kost ruimte in de balk. Eén
-# formaat houdt de twee blokken smal en op hun plek. Het percentage is
-# weggelaten; used/total zegt hetzelfde.
+# Always T, even for a smaller disk: df -h switches unit ("916G" versus
+# "1.8T"), and that changing width costs room in the bar. One format keeps
+# the two blocks narrow and in place. The percentage is left out;
+# used/total says the same thing.
 
 location=${1:-/}
 [ -d "$location" ] || exit

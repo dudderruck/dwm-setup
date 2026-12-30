@@ -1,4 +1,6 @@
 #!/bin/bash
+# Experiment, not used by blocks.h: fetch the rain grid for SHOWER_LAT/SHOWER_LON
+# from config, then turn it into a sparkline.
 #curl -s "https://gpsgadget.buienradar.nl/data/raintext/?lat=52.01&lon=4.36" > goog.txt
 input=goog.txt
 output=""

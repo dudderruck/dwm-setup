@@ -1,6 +1,6 @@
 #!/bin/bash
 
-command -v checkupdates >/dev/null || exit 0   # bijv. niet op Arch: blok valt weg
+command -v checkupdates >/dev/null || exit 0   # e.g. not on Arch: block drops away
 
 cupd=$(checkupdates | wc -l)
 echo "$cupd"

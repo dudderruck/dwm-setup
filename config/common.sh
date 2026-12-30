@@ -1,15 +1,15 @@
-# common.sh — standaardvariabelen voor alle hosts.
-# Een hosts/<hostname>-bestand mag deze overschrijven.
+# common.sh — default variables for every host.
+# A hosts/<hostname> file may override any of these.
 
-# Voorkeurssensor voor sb-temp (chipnaam uit `sensors`).
-# Wordt niet gevonden? dan valt sb-temp automatisch terug op
+# Preferred sensor for sb-temp (chip name as printed by `sensors`).
+# Not found? then sb-temp falls back automatically to
 # Tccd1 / Tctl / Package id 0 / Tdie / temp1.
 TEMP_SENSOR="k10temp-pci-00c3"
 
-# Locaties voor de weer-blokken (wttr.in-namen).
-WEER_LOC1="Burum"
-WEER_LOC2="Pecs"
+# Locations for the weather blocks (wttr.in names).
+WEATHER_LOC1="Burum"
+WEATHER_LOC2="Pecs"
 
-# GPS voor buienradar (lat|lon).
-BUIEN_LAT="52.01"
-BUIEN_LON="4.36"
+# GPS for buienradar (lat / lon), used by dwmblockscripts/buienradar.
+SHOWER_LAT="52.01"
+SHOWER_LON="4.36"

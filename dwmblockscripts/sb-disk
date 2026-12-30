@@ -1,10 +1,10 @@
 #!/bin/sh
 
-# Statusbalk-module voor schijfruimte, altijd in terabyte.
-# $1 is het mountpoint; zonder argument wordt /home aangenomen.
+# Statusbar module for disk space, always in terabytes.
+# $1 is the mount point; without an argument /home is assumed.
 #
-# Zelfde formaat als sb-disk-root: één eenheid (T) houdt beide blokken smal en
-# voorkomt dat de balk van breedte verandert zodra df -h naar G of T wisselt.
+# Same format as sb-disk-root: one unit (T) keeps both blocks narrow and
+# stops the bar from changing width as soon as df -h switches to G or T.
 
 location=${1:-/home}
 [ -d "$location" ] || exit

@@ -105,7 +105,9 @@ echo 'export EDITOR=nano VISUAL=nano' >> ~/.bashrc
 
 `config/hosts/<hostname>` must be named exactly like the output of `hostname`,
 otherwise everything falls back to `config/common.sh`. That file holds
-`TEMP_SENSOR`, `WEER_LOC1`, `WEER_LOC2`, `BUIEN_LAT`, `BUIEN_LON`.
+`TEMP_SENSOR`, `WEATHER_LOC1`, `WEATHER_LOC2`, `SHOWER_LAT`, `SHOWER_LON`.
+Old Dutch names (`WEER_LOC1/2`, `BUIEN_LAT/LON`) still work: `config/host.sh`
+maps them onto the English ones, so an existing host file needs no edit.
 
 **Which sensor name to fill in.** List the sensors with `sensors` (run it from
 anywhere, it does not depend on this repo). On this desktop that reads,
@@ -132,8 +134,8 @@ The name is the line *above* `Adapter:`, used in full — so the file becomes:
 ```sh
 # config/hosts/fractal
 TEMP_SENSOR="k10temp-pci-00c3"
-WEER_LOC1="Burum"
-WEER_LOC2="Pecs"
+WEATHER_LOC1="Burum"
+WEATHER_LOC2="Pecs"
 ```
 
 **An Intel laptop, for example an HP EliteBook.** There the same command
@@ -156,8 +158,8 @@ temp1:         +27.0°C
 ```sh
 # config/hosts/<hostname> on such a laptop
 TEMP_SENSOR="coretemp-isa-0000"
-WEER_LOC1="Delft"
-WEER_LOC2=""
+WEATHER_LOC1="Delft"
+WEATHER_LOC2=""
 ```
 
 The block shows one number, the **package** temperature (`Package id 0`), not
@@ -270,7 +272,7 @@ for s in /opt/dwmblocks/sb-temp /opt/dwmblocks/sb-cpubars /opt/dwmblocks/sb-batt
 done
 ```
 
-A block is allowed to be empty (no battery, no `WEER_LOC2`), but it must not
+A block is allowed to be empty (no battery, no `WEATHER_LOC2`), but it must not
 print an error.
 
 ## 7b. Which blocks appear: `dwmblocks/blocks.h`
@@ -364,11 +366,11 @@ nproc        # this desktop: 16 -> two braille cells
 
 A braille cell has 8 dots, so one cell covers 8 cores: left column top→bottom
 is cores 1–4, right column top→bottom is cores 5–8. A dot lights up when that
-core was busy for at least `CPU_DREMPEL` percent (default 25) since the last
+core was busy for at least `CPU_THRESHOLD` percent (default 25) since the last
 run, so the cell is a snapshot of "which cores are doing something", not a bar
 graph. Measured on this 16-core desktop:
 
-| `CPU_DREMPEL` | block | decoded | |
+| `CPU_THRESHOLD` | block | decoded | |
 |---|---|---|---|
 | 5 % | `⠂⠃` | cores 2, 9 and 10 | almost anything counts as busy |
 | 25 % | `⠋⠠` | cores 1, 2, 5 and 15 | the default |
@@ -382,10 +384,11 @@ To see the same numbers the script uses, straight from the kernel:
 ```sh
 grep '^cpu[0-9]' /proc/stat          # one line per core, jiffies
 top -1 -H                           # live load per thread
-CPU_DREMPEL=40 sh /opt/dwmblocks/sb-cpubars
+CPU_THRESHOLD=40 sh /opt/dwmblocks/sb-cpubars
 ```
 
-`CPU_DREMPEL` can be set per session in the shell, or permanently for the bar
+`CPU_THRESHOLD` can be set per session in the shell, or permanently for the bar
+(the old name `CPU_DREMPEL` is still read as a fallback)
 by putting it in `~/.config/environment.d/`. A laptop that always looks empty
 usually needs a lower value (a few busy cores, throttled by the fan policy); a
 desktop that is always full needs a higher one.

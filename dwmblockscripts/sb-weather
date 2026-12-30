@@ -1,13 +1,13 @@
 #!/bin/bash
-# Weerblok voor dwmblocks: compact, icoon in plaats van weertext.
-#   sb-weather 1   -> locatie WEER_LOC1 uit config/hosts/<hostname>
-#   sb-weather 2   -> locatie WEER_LOC2 (leeg = blok valt weg)
+# Weather block for dwmblocks: compact, an icon instead of weather text.
+#   sb-weather 1   -> location WEATHER_LOC1 from config/hosts/<hostname>
+#   sb-weather 2   -> location WEATHER_LOC2 (empty = block drops away)
 #
-# Output: "<icoon> <temp> 󰕾<neerslag%>", bijv. "󰝟 8° 󰕾90%".
-# wttr.in geeft %C als tekst ("Overcast"), dat kost op de balk veel ruimte.
-# De JSON-API (format=j1) geeft een weatherCode; die vertalen we naar een
-# Material Design Icons-glyph, want de balk tekent "Material Design Icons"
-# (dwm/config.h fonts[]) en er is geen Nerd Font geinstalleerd.
+# Output: "<icon> <temp> 󰕾<precipitation%>", e.g. "󰝟 8° 󰕾90%".
+# wttr.in gives %C as text ("Overcast"), which costs a lot of room in the bar.
+# The JSON API (format=j1) gives a weatherCode; we translate that into a
+# Material Design Icons glyph, because the bar draws "Material Design Icons"
+# (dwm/config.h fonts[]) and no Nerd Font is installed.
 set -u
 
 SLOT="${1:-1}"
@@ -20,8 +20,8 @@ command -v curl >/dev/null   || exit 0
 command -v python3 >/dev/null || exit 0
 
 case "$SLOT" in
-	1) LOC="${WEER_LOC1:-}" ;;
-	2) LOC="${WEER_LOC2:-}" ;;
+	1) LOC="${WEATHER_LOC1:-}" ;;
+	2) LOC="${WEATHER_LOC2:-}" ;;
 	*) LOC="" ;;
 esac
 [ -n "$LOC" ] || exit 0
@@ -30,8 +30,8 @@ CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/dwmblocks"
 mkdir -p "$CACHE_DIR" 2>/dev/null || CACHE_DIR="${TMPDIR:-/tmp}/dwmblocks"
 CACHE="$CACHE_DIR/$(echo "$LOC" | tr ' /' '__').json"
 
-# Eerlijk naar wttr.in: hooguit eens per 15 min een haal, ongeacht het
-# blokken-interval. Oude cache blijft gebruikt als de haal faalt (geen net).
+# Fair to wttr.in: at most one fetch per 15 min, regardless of the block
+# interval. The old cache keeps being used when the fetch fails (no network).
 if [ ! -s "$CACHE" ] || [ "$(( $(date +%s) - $(stat -c %Y "$CACHE") ))" -gt 900 ]; then
 	curl -sf --max-time 15 "wttr.in/${LOC}?format=j1" > "$CACHE.tmp" 2>/dev/null &&
 		mv -f "$CACHE.tmp" "$CACHE" ||
@@ -42,7 +42,7 @@ fi
 python3 - "$CACHE" <<'PY'
 import json, sys
 
-# Material Design Icons, codepoints uit material-design-icons-extended.ttf.
+# Material Design Icons, codepoints from material-design-icons-extended.ttf.
 ICON = {
     'clear':   '\U000F0599',   # weather-sunny
     'night':   '\U000F0594',   # weather-night
@@ -61,7 +61,7 @@ ICON = {
 }
 DROP = '\U000F058E'            # water-percent
 
-# WWO-weercodes (wttr.in) -> sleutel. Reeksen = "patchy/light/moderate/heavy ...".
+# WWO weather codes (wttr.in) -> key. Ranges = "patchy/light/moderate/heavy ...".
 CODE = {}
 def rng(codes, key):
     for c in codes: CODE[c] = key
@@ -85,12 +85,12 @@ try:
     code = int(cur.get('weatherCode', '3200'))
     temp = cur.get('temp_C', '?')
     drop = cur.get('chanceofrain')
-    if drop is None:  # oudere antwoorden hebben het niet altijd
+    if drop is None:  # older responses do not always have it
         drop = (d.get('weather', [{}])[0].get('hourly', [{}])[0].get('chanceofrain'))
     day = cur.get('hourly') is not None
     key = CODE.get(code, 'cloudy')
     if key == 'clear':
-        # nacht-icoon als het buiten donker is (zonsopgang/-ondergang uit astronomy)
+        # night icon when it is dark outside (sunrise/sunset from astronomy)
         try:
             ast = d['weather'][0]['astronomy'][0]
             hh = lambda s: int(s.split(':')[0]) + (12 if ':' in s and s.lower().endswith('pm') else 0)

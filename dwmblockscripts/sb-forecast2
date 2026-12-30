@@ -1,11 +1,11 @@
 #!/bin/bash
-# Weerbericht 1 — locatie staat in config/hosts/<hostname> (WEER_LOC1).
+# Weather report 1 — location comes from config/hosts/<hostname> (WEATHER_LOC1).
 
 for HOSTCONF in "$DWMSETUP_CONF" "$(dirname "$0")/config" "$(dirname "$0")/../config" /opt/dwmblocks/config; do
 	[ -f "$HOSTCONF/host.sh" ] && { . "$HOSTCONF/host.sh"; break; }
 done
 
 command -v curl >/dev/null || exit 0
-[ -n "$WEER_LOC1" ] || exit 0
+[ -n "$WEATHER_LOC1" ] || exit 0
 
-echo "$(curl -s "wttr.in/${WEER_LOC1}?format=%l:%C+%t+%p" | sed 's/\///')"
+echo "$(curl -s "wttr.in/${WEATHER_LOC1}?format=%l:%C+%t+%p" | sed 's/\///')"

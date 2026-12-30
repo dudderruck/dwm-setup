@@ -1,12 +1,12 @@
 #!/bin/bash
-# Genereert een wallpaper met een toetsen-cheatsheet als halfdoorzichtig paneel.
-# Gebruik: ./cheatsheet-wallpaper.sh [bron.png] [doel.png]
+# Generates a wallpaper with a keybinding cheat sheet as a translucent panel.
+# Usage: ./cheatsheet-wallpaper.sh [source.png] [target.png]
 #
-# Layout: twee kolommen op VASTE x-posities, regel per regel, in een monospace
-# lettertype. Vroeger stond alles in één annotate-blok met spaties in
-# DejaVu-Sans (variabele breedte) -> de tweede kolom liep scheef ("ragged").
-# Alles zit in EEN magick-aanroep: herhaalde aanroepen op een 4K-PNG kosten
-# seconden per regel.
+# Layout: two columns at FIXED x positions, line by line, in a monospace
+# font. It used to be one annotate block with spaces in DejaVu-Sans (variable
+# width) -> the second column went ragged.
+# Everything sits in ONE magick call: repeated calls on a 4K PNG cost
+# seconds per line.
 set -e
 SRC="${1:-$HOME/Pictures/fox3840x2160.png}"
 DST="${2:-$HOME/Pictures/fox-cheatsheet.png}"
@@ -14,19 +14,19 @@ W=3840; H=2160
 PANEL_W=2680; PANEL_H=1180
 X=$(( (W-PANEL_W)/2 )); Y=$(( H-PANEL_H-100 ))
 
-# Vast raster in px
-LEAD=56                 # lijnhoogte
+# Fixed grid in px
+LEAD=56                 # line height
 TITLE_Y=$((Y+110))
 SUB_Y=$((Y+180))
 HEAD_Y=$((Y+290))
 BODY_Y=$((Y+370))
-COL1_X=$((X+90))        # x van de toetsen, kolom 1
-COL2_X=$((X+1420))      # x van de toetsen, kolom 2
-DESC_OFF=580            # breedte van het toetsen-deel (x van de uitleg)
+COL1_X=$((X+90))        # x of the keys, column 1
+COL2_X=$((X+1420))      # x of the keys, column 2
+DESC_OFF=580            # width of the key part (x of the description)
 KEYFONT="DejaVu-Sans-Mono-Bold"
 TXTFONT="DejaVu-Sans-Mono"
 
-# per regel: "toetsen|uitleg"
+# per line: "keys|description"
 COL1="MOD + p|dmenu openen
 MOD + Shift+Enter|terminal (alacritty)
 MOD + s|scratchpad-terminal

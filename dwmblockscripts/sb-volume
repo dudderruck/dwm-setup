@@ -1,11 +1,11 @@
 #!/bin/sh
-# Volume in de statusbalk: icoon + percentage, constant in beeld.
+# Volume in the statusbar: icon + percentage, always on screen.
 #
-# Ververst niet primair op timer maar op signaal: de volumetoetsen in
-# dwm/config.h sturen na het zetten van het volume "pkill -RTMIN+10 dwmblocks",
-# en het blok in dwmblocks/blocks.h heeft signaal 10. De interval van 30 s is
-# alleen een vangnet als het volume elders verandert (pavucontrol, een andere
-# sessie).
+# Not refreshed primarily by timer but by signal: the volume keys in
+# dwm/config.h send "pkill -RTMIN+10 dwmblocks" after setting the volume,
+# and the block in dwmblocks/blocks.h has signal 10. The 30 s interval is
+# only a safety net for when the volume changes elsewhere (pavucontrol,
+# another session).
 
 sink=${VOL_SINK:-@DEFAULT_SINK@}
 

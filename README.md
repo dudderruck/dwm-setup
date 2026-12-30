@@ -58,7 +58,7 @@ CC0.
 Every block script falls away neatly (prints nothing) when the hardware or
 tooling is missing: `sb-temp` detects the CPU sensor automatically (preference
 through `TEMP_SENSOR`), `sb-battery` shows nothing on a desktop, `sb-weather 1/2`
-show nothing when `WEER_LOC1/2` is empty, `pacupdate` falls away outside Arch.
+show nothing when `WEATHER_LOC1/2` is empty, `pacupdate` falls away outside Arch.
 
 Per machine there is one file `config/hosts/<hostname>` (see
 `config/hosts/VOORBEELD`) with the sensor preference and the weather
