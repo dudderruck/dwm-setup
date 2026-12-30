@@ -10,11 +10,19 @@ done
 command -v sensors >/dev/null || exit 0
 
 sensors 2>/dev/null | awk -v pref="$TEMP_SENSOR" '
-	/^[A-Za-z0-9_-]+(-[a-z0-9-]*)?[ -]?/ && $0 !~ /:/ && $0 !~ /Adapter/ { chip=$1 }
-	$1 ~ /^(Tccd1|Tctl|Tdie|Package id 0|temp1):/ {
-		label=$1
-		if (chip == pref && !found) { found=$2 }
-		else if (!any && label ~ /^(Tccd1|Tctl|Tdie|Package id 0):/) { any=$2 }
-		else if (!any) { any=$2 }
+	# Chipregel: een regel zonder dubbele punt, bv. "coretemp-isa-0000".
+	$0 !~ /:/ { if (NF) chip = $1; next }
+	# Temperatuurlabel: alles vóór de eerste dubbele punt. "Package id 0"
+	# bestaat uit vier velden, dus niet $1 gebruiken maar de hele regel.
+	{
+		label = $0; sub(/:.*/, "", label); sub(/^[ \t]+/, "", label)
+		if (label !~ /^(Tccd1|Tctl|Tdie|Package id 0|temp[0-9]+)$/) next
+		val = $0; sub(/^[^:]*:[ \t]*/, "", val); split(val, v, /[ \t(]/); val = v[1]
+		preferred = (label ~ /^(Tccd1|Tctl|Tdie|Package id 0)$/)
+		if (chip == pref && !found) found = val
+		else if (preferred && !any) any = val
+		else if (!any && val) any = val
 	}
+	# De regels "Core 0" t/m "Core N" (coretemp) en "temp2" e.d. (moederbord)
+	# worden bewust overgeslagen: de pakkettemperatuur is wat de balk toont.
 	END { out = (found ? found : any); if (out) print out }'

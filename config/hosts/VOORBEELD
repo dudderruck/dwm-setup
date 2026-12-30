@@ -4,14 +4,15 @@
 # Chip name exactly as `sensors` prints it, so the full name with the bus
 # suffix, not the short family name:
 #
-#   k10temp-pci-00c3          (AMD)     -> TEMP_SENSOR="k10temp-pci-00c3"
-#   coretemp-isa-0000         (Intel)   -> TEMP_SENSOR="coretemp-isa-0000"
-#   zenpower-pci-00c3         (zenpower)-> TEMP_SENSOR="zenpower-pci-00c3"
+#   coretemp-isa-0000         (Intel laptop, e.g. HP EliteBook)
+#   k10temp-pci-00c3          (AMD desktop)
+#   zenpower-pci-00c3         (AMD with the zenpower driver)
 #
-# A short name such as "k10temp" or "coretemp" never matches, and the script
-# then quietly falls back to any other sensor (on this desktop that is the
-# 39 °C motherboard value instead of the 88 °C CPU value). Leave the value
-# empty to let sb-temp detect Tccd1 / Tctl / Tdie / Package id 0 / temp1.
+# A short name such as "coretemp" does not match any chip, and sb-temp then
+# falls back to automatic detection: the first Tccd1 / Tctl / Tdie / Package id
+# 0 it can find, which on a board with several such labels can be the wrong
+# chip. The package temperature is what the bar shows; the per-core lines
+# ("Core 0" and up) are deliberately ignored.
 TEMP_SENSOR=""
 
 WEER_LOC1="Delft"

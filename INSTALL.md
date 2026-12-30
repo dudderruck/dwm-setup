@@ -136,19 +136,49 @@ WEER_LOC1="Burum"
 WEER_LOC2="Pecs"
 ```
 
-On an Intel laptop the equivalent line is usually `coretemp-isa-0000`, on a
-laptop with the zenpower driver `zenpower-pci-00c3`. The short family name
-(`coretemp`, `k10temp`) never matches, and sb-temp then silently falls back to
-another sensor. Measured on this machine:
+**An Intel laptop, for example an HP EliteBook.** There the same command
+usually starts like this:
+
+```
+coretemp-isa-0000             <- the CPU: this name goes in TEMP_SENSOR
+Adapter: ISA adapter
+Package id 0:  +54.0°C        <- what the block shows
+Core 0:        +53.0°C        <- per core, deliberately ignored
+Core 1:        +52.0°C
+Core 2:        +51.0°C
+Core 3:        +50.0°C
+
+acpitz-acpi-0                 <- ACPI thermal zone; often a nonsense value
+Adapter: ACPI interface
+temp1:         +27.0°C
+```
+
+```sh
+# config/hosts/<hostname> on such a laptop
+TEMP_SENSOR="coretemp-isa-0000"
+WEER_LOC1="Delft"
+WEER_LOC2=""
+```
+
+The block shows one number, the **package** temperature (`Package id 0`), not
+the per-core lines: one value fits the bar, and on a laptop the package value
+is what the fan policy reacts to anyway. A few EliteBooks have no `coretemp`
+at all and only show `acpitz-acpi-0`; then leave `TEMP_SENSOR` empty and accept
+that the value is an ACPI zone.
+
+Use the whole chip name, not the family name (`coretemp-isa-0000`, not
+`coretemp`). Measured on this desktop, with the current `sb-temp`:
 
 | `TEMP_SENSOR` | block shows | |
 |---|---|---|
-| `k10temp-pci-00c3` | `+88.4°C` | correct: the CPU |
-| `k10temp` | `+39.0°C` | wrong: the motherboard |
-| `""` (empty) | first of Tccd1 / Tctl / Tdie / Package id 0 / temp1 | usually fine |
+| `k10temp-pci-00c3` | `+88.5°C` | correct: the CPU |
+| `""` (empty) | `+88.5°C` | auto-detect: first of Tccd1 / Tctl / Tdie / Package id 0 |
+| `k10temp` (too short) | `+88.5°C` | no chip match, falls back to auto-detect |
 
-Check it once before continuing, and compare with the `Tctl`/`Tdie`/`Package id 0`
-line from `sensors`:
+The short name is harmless here because auto-detect happens to find the right
+label; on a machine where the motherboard also has a `Tctl`-like label it can
+pick the wrong chip. Check it once before continuing, and compare the number
+with the `Package id 0`/`Tctl`/`Tdie` line from `sensors`:
 
 ```sh
 sh /opt/dwmblocks/sb-temp
@@ -320,6 +350,45 @@ clock — each with its icon. On a laptop the battery block (`󰁹88%`) must be 
 without any extra configuration; if it is not, the installed dwmblocks was not
 built from the current `blocks.h` (step 7b). If the icons are missing but the
 numbers are there, that is the font, not the script (step 4 and step 12).
+
+### 9b. Reading the core block
+
+`sb-cpubars` reads `/proc/stat`, so `sensors` and `TEMP_SENSOR` play no role
+here; the number of lit dots follows the number of **logical** cores:
+
+```sh
+nproc        # this desktop: 16 -> two braille cells
+             # a quad-core EliteBook with hyperthreading: 8 -> one cell
+             # a dual-core without hyperthreading: 2 -> one cell, two dots
+```
+
+A braille cell has 8 dots, so one cell covers 8 cores: left column top→bottom
+is cores 1–4, right column top→bottom is cores 5–8. A dot lights up when that
+core was busy for at least `CPU_DREMPEL` percent (default 25) since the last
+run, so the cell is a snapshot of "which cores are doing something", not a bar
+graph. Measured on this 16-core desktop:
+
+| `CPU_DREMPEL` | block | decoded | |
+|---|---|---|---|
+| 5 % | `⠂⠃` | cores 2, 9 and 10 | almost anything counts as busy |
+| 25 % | `⠋⠠` | cores 1, 2, 5 and 15 | the default |
+| 60 % | `⠀⠀` | none | idle machine |
+
+On an 8-thread laptop that fits in a single character: `⣿` means all eight
+threads busy, `⣀` means cores 4 and 8 busy — the bottom row of both columns.
+
+To see the same numbers the script uses, straight from the kernel:
+
+```sh
+grep '^cpu[0-9]' /proc/stat          # one line per core, jiffies
+top -1 -H                           # live load per thread
+CPU_DREMPEL=40 sh /opt/dwmblocks/sb-cpubars
+```
+
+`CPU_DREMPEL` can be set per session in the shell, or permanently for the bar
+by putting it in `~/.config/environment.d/`. A laptop that always looks empty
+usually needs a lower value (a few busy cores, throttled by the fan policy); a
+desktop that is always full needs a higher one.
 
 ## 10. Background
 
