@@ -1,38 +1,38 @@
-# Installatie op een schone Arch-install
+# Installation on a clean Arch install
 
-Stap-voor-stap handleiding. Elke opdracht begint expliciet in `~/`, dus u kunt
-stap voor stap kopiëren zonder te hoeven onthouden in welke map u staat.
+Step-by-step guide. Every command starts explicitly in `~/`, so you can copy
+them one by one without having to remember which directory you are in.
 
-**Twee locaties, niet door elkaar halen:**
+**Two locations, do not mix them up:**
 
-| wat | waar | wie |
+| what | where | who owns it |
 |---|---|---|
-| de broncode / werkkopie (deze repo) | `~/dwm-setup/` | u, met `git` |
-| de geïnstalleerde binaire bestanden | `/usr/local/bin/` | `sudo` |
-| de statusbalk-scripts en hun config | `/opt/dwmblocks/` | `sudo` |
-| cache van de scripts | `~/.cache/dwmblocks/` | u (via `XDG_CACHE_HOME`) |
+| the source code / working copy (this repo) | `~/dwm-setup/` | you, with `git` |
+| the installed binaries | `/usr/local/bin/` | `sudo` |
+| the statusbar scripts and their config | `/opt/dwmblocks/` | `sudo` |
+| cache written by the scripts | `~/.cache/dwmblocks/` | you (via `XDG_CACHE_HOME`) |
 
-De scripts in `~/dwm-setup/dwmblockscripts/` zijn de **bron**; dwmblocks roept
-altijd de kopie in `/opt/dwmblocks/` aan. Na een wijziging in `~/` dus opnieuw
-kopiëren naar `/opt/dwmblocks/`, anders ziet u niets veranderen.
+The scripts in `~/dwm-setup/dwmblockscripts/` are the **source**; dwmblocks
+always calls the copy in `/opt/dwmblocks/`. After changing something in `~/`,
+copy it to `/opt/dwmblocks/` again, otherwise nothing appears to change.
 
-De repo mag overal staan, maar alle opdrachten hier gaan uit van `~/dwm-setup`.
-Staat hij elders, maak dan één symlink:
+The repo may live anywhere, but every command below assumes `~/dwm-setup`. If
+it is somewhere else, create a single symlink:
 
 ```sh
-ln -s ~/Ergens/Anders/dwm-setup ~/dwm-setup
+ln -s ~/Somewhere/Else/dwm-setup ~/dwm-setup
 ```
 
-Op deze machine is dat al gedaan: `~/dwm-setup` is zo'n symlink naar
+On this machine that has already been done: `~/dwm-setup` is such a symlink to
 `~/Documents/Strata/Workspace/dwm-setup`.
 
 ---
 
-## 0. Uitgangspunt
+## 0. Starting point
 
-U heeft een baseline Arch (na `archinstall` of handmatig) met een gebruiker, en
-`sudo` werkt. X is nog niet geïnstalleerd. Er is geen display manager; deze
-setup start via `xinit` (`startx`).
+You have a baseline Arch (after `archinstall` or a manual install) with a user
+account, and `sudo` works. X is not installed yet. There is no display
+manager; this setup starts through `xinit` (`startx`).
 
 ## 1. Packages
 
@@ -47,16 +47,20 @@ sudo pacman -S --needed base-devel libx11 libxinerama libxft fontconfig \
     pipewire wireplumber
 ```
 
-Waarom de opvallendere namen:
+Why the less obvious ones:
 
-- `adwaita-fonts` — levert `Adwaita Mono`, **verplicht**: de CPU-balk tekent
-  braille-glyphs (U+2800–U+28FF) en `monospace` (Noto Sans Mono) heeft die niet.
-- `noto-fonts` — het eigenlijke balkfont (`fonts[0]`).
-- `pacman-contrib` — `checkupdates` voor het update-blok.
-- `lm_sensors` — `sensors` voor het temperatuurblok.
-- `pipewire`/`wireplumber` + `pavucontrol` — `pactl` doet de volumetoetsen.
+- `adwaita-fonts` — provides `Adwaita Mono`, **required**: the CPU block draws
+  braille glyphs (U+2800–U+28FF) and `monospace` (Noto Sans Mono) does not
+  have them.
+- `noto-fonts` — the actual bar font (`fonts[0]`).
+- `pacman-contrib` — `checkupdates` for the update block.
+- `lm_sensors` — `sensors` for the temperature block.
+- `pipewire`/`wireplumber` + `pavucontrol` — `pactl` drives the volume keys and
+  the volume block.
+- Material Design Icons is **not** a package here; the font is in the repo
+  (step 4).
 
-## 2. Repo ophalen in `~`
+## 2. Fetch the repo into `~`
 
 ```sh
 cd ~/
@@ -64,9 +68,9 @@ git clone https://github.com/dudderruck/dwm-setup.git dwm-setup
 cd ~/dwm-setup
 ```
 
-Alles hieronder speelt zich af in `~/dwm-setup`.
+Everything below happens inside `~/dwm-setup`.
 
-## 3. Per-machine config maken (vóór het installeren)
+## 3. Create the per-machine config (before installing)
 
 ```sh
 cd ~/dwm-setup
@@ -74,16 +78,17 @@ cp config/hosts/VOORBEELD "config/hosts/$(hostname)"
 $EDITOR "config/hosts/$(hostname)"
 ```
 
-`config/hosts/<hostname>` moet exact de uitvoer van `hostname` heten, anders
-valt alles terug op `config/common.sh`. Daarin staan `TEMP_SENSOR`,
-`WEER_LOC1`, `WEER_LOC2`, `BUIEN_LAT`, `BUIEN_LON`. Sensornamen ziet u met:
+`config/hosts/<hostname>` must be named exactly like the output of `hostname`,
+otherwise everything falls back to `config/common.sh`. That file holds
+`TEMP_SENSOR`, `WEER_LOC1`, `WEER_LOC2`, `BUIEN_LAT`, `BUIEN_LON`. Sensor names
+are listed by:
 
 ```sh
 cd ~/dwm-setup
 sensors | grep -E "^[a-z0-9]+-"
 ```
 
-## 4. Font voor de bar-iconen
+## 4. Font for the bar icons
 
 ```sh
 cd ~/dwm-setup
@@ -93,19 +98,21 @@ fc-cache -f
 fc-list | grep -i "material design"
 ```
 
-Zonder dit font worden de `󰔏`-iconen in `dwmblocks/blocks.h` lege vakjes (tofu).
+Without this font the `󰔏` icons in `dwmblocks/blocks.h` become empty boxes
+(tofu).
 
-### 4b. Fontmaat van de braille-cel (keuze: 14 pt)
+### 4b. Size of the braille cell (chosen: 14 pt)
 
-De balkhoogte volgt `fonts[0]` (`monospace:size=10`), dus het braille-font in
-`fonts[]` maakt de balk niet hoger: op deze server is die 33 px. Gemeten met
-`~/dwm-setup/fonts/braille-maten.py` vult een braille-cel bij 14 pt de balk net
-volledig (inkt t/m y=31); 15 pt raakt de rand en 16 pt en grover wordt boven én
-onder afgekapt. Daarom staat `"Adwaita Mono:size=14"` in `dwm/config.h`. Op een
-beeldscherm met andere dpi (vraag het op met `xdpyinfo | grep density`) kunt u
-beter opnieuw meten en een kleinere maat kiezen.
+The bar height follows `fonts[0]` (`monospace:size=10`), so the braille font in
+`fonts[]` does not make the bar taller: on this machine the bar is 33 px.
+Measured with `~/dwm-setup/fonts/braille-maten.py`: at 14 pt a braille cell
+fills the bar exactly (ink up to y=31); 15 pt touches the edge and 16 pt and
+larger is clipped both at the top and at the bottom. That is why `dwm/config.h`
+says `"Adwaita Mono:size=14"`. On a display with different dpi (check with
+`xdpyinfo | grep density`) you are better off measuring again and picking a
+smaller size.
 
-## 5. dmenu bouwen en installeren
+## 5. Build and install dmenu
 
 ```sh
 cd ~/dwm-setup/dmenu
@@ -113,9 +120,9 @@ make clean && make
 sudo make install
 ```
 
-Landt in `/usr/local/bin/dmenu` (`MOD+p`).
+Ends up in `/usr/local/bin/dmenu` (`MOD+p`).
 
-## 6. dwm bouwen en installeren
+## 6. Build and install dwm
 
 ```sh
 cd ~/dwm-setup/dwm
@@ -123,12 +130,13 @@ make clean && make
 sudo make install
 ```
 
-Landt in `/usr/local/bin/dwm`. Aan/uit-zetten van patches staat in
-`~/dwm-setup/dwm/patches.def.h`, eigen instellingen (keys, kleuren, fonts,
-`autostart[]`) in `~/dwm-setup/dwm/config.h`.
+Ends up in `/usr/local/bin/dwm`. Turning patches on/off is in
+`~/dwm-setup/dwm/patches.def.h`; your own settings (keys, colours, fonts,
+`autostart[]`) are in `~/dwm-setup/dwm/config.h`.
 
-Let op: `config.h` is **niet** `config.def.h`. De installatie kopieert de binary
-uit `~/dwm-setup/dwm/dwm`; een handmatig gebouwde binary in `~` doet niets.
+Note: `config.h` is **not** `config.def.h`. The install copies the binary built
+from `~/dwm-setup/dwm/dwm`; a binary you built by hand somewhere in `~` does
+nothing.
 
 ## 7. dwmblocks + scripts + config
 
@@ -143,22 +151,24 @@ sudo cp -r ~/dwm-setup/config /opt/dwmblocks/config
 sudo chmod 755 /opt/dwmblocks/sb-* /opt/dwmblocks/pacupdate /opt/dwmblocks/buienradar
 ```
 
-Die `chmod 755` is geen formaliteit: permissie `711` maakt een shell-script
-onuitvoerbaar voor u (`rc=126`) en dan verdwijnt er stil een blok uit de balk.
+That `chmod 755` is not a formality: permission `711` makes a shell script
+unexecutable for you (`rc=126`), and then a block silently disappears from the
+bar.
 
-Controleer per blok direct, voordat u X start:
+Check every block directly, before you start X:
 
 ```sh
 cd ~/
 for s in /opt/dwmblocks/sb-temp /opt/dwmblocks/sb-cpubars /opt/dwmblocks/sb-battery \
          /opt/dwmblocks/sb-disk-root /opt/dwmblocks/sb-disk /opt/dwmblocks/pacupdate \
-         "/opt/dwmblocks/sb-weather 1" "/opt/dwmblocks/sb-weather 2"; do
+         "/opt/dwmblocks/sb-weather 1" "/opt/dwmblocks/sb-weather 2" \
+         /opt/dwmblocks/sb-volume; do
   printf "%-34s -> " "$s"; sh -c "$s"; echo "rc=$?"
 done
 ```
 
-Een blok mag leeg zijn (geen batterij, geen `WEER_LOC2`), maar mag geen
-foutmelding geven.
+A block is allowed to be empty (no battery, no `WEER_LOC2`), but it must not
+print an error.
 
 ## 8. `~/.xinitrc`
 
@@ -168,74 +178,82 @@ cp xinitrc ~/.xinitrc
 chmod +x ~/.xinitrc
 ```
 
-Deze `xinitrc` doet alleen eenmaligs (nitrogen, flameshot, pavucontrol, xset) en
-`exec dwm`. Langlopende services — `dunst`, `picom -f`, `redshift`,
-`dwmblocks` — starten via `autostart[]` in `~/dwm-setup/dwm/config.h`, zodat dwm
-ze live houdt en opnieuw opstart. Zet ze dus **niet** ook in `~/.xinitrc`, anders
-draait er straks dubbel.
+This `xinitrc` only does one-off things (nitrogen, flameshot, pavucontrol,
+xset) and `exec dwm`. Long-running services — `dunst`, `picom -f`, `redshift`,
+`dwmblocks` — start through `autostart[]` in `~/dwm-setup/dwm/config.h`, so dwm
+keeps them alive and restarts them. So do **not** put them in `~/.xinitrc` as
+well, or they will run twice.
 
-## 9. Eerste start
+## 9. First start
 
 ```sh
 cd ~/
 startx
 ```
 
-Controle in de balk: temperatuur, de twee braille-blokjes (CPU per core), eventueel
-batterij, twee disk-vakken, aantal updates, twee weer-iconen, klok.
+Check in the bar: temperature, the two braille cells (CPU per core), possibly
+the battery, two disk fields, number of updates, two weather icons, volume,
+clock.
 
-## 10. Achtergrond
+## 10. Background
 
 ```sh
 cd ~/
-nitrogen --set-auto ~/Achtergronden   # of: --set-centered
-nitrogen --save                       # schrijft ~/.config/nitrogen/bg-saved.cfg
+nitrogen --set-auto ~/Wallpapers   # or: --set-centered
+nitrogen --save                    # writes ~/.config/nitrogen/bg-saved.cfg
 ```
 
-`~/.xinitrc` draait `nitrogen --restore`, dus dat moet vóór de eerste herstart.
+`~/.xinitrc` runs `nitrogen --restore`, so do this before the first restart.
 
-## 11. Bijwerken na een wijziging
+## 11. Updating after a change
 
 ```sh
-# alleen een status-script (snelste)
+# just a status script (fastest)
 cd ~/dwm-setup
-sudo cp dwmblockscripts/sb-cpubars /opt/dwmblocks/sb-cpubars
-sudo chmod 755 /opt/dwmblocks/sb-cpubars
+sudo cp dwmblockscripts/sb-volume /opt/dwmblocks/sb-volume
+sudo chmod 755 /opt/dwmblocks/sb-volume
 
-# config van de scripts (host-instellingen)
+# config of the scripts (host settings)
 cd ~/dwm-setup
 sudo cp -r config /opt/dwmblocks/
 
-# dwm of dwmblocks zelf
+# dwm or dwmblocks themselves
 cd ~/dwm-setup/dwm && sudo make install        # dwm
 cd ~/dwm-setup/dwmblocks && sudo make install  # dwmblocks
 ```
 
-**Wanneer is een dwm-herstart gevaarlijk:** `MOD+Shift+r` herstart dwm live,
-maar als dwm de client van `xinit` is, sluit afsluiten van dwm ook Xorg af en
-gaan alle X-clients mee. Een nieuwe `config.h` (bijvoorbeeld een andere
-fontgrootte) werkt pas na `exit` in de X-sessie en opnieuw `startx`.
+**When is restarting dwm dangerous:** `MOD+Shift+r` restarts dwm in place, but
+when dwm is the client of `xinit`, quitting dwm also shuts down Xorg and every
+X client goes with it. In practice `MOD+Shift+r` does not work reliably on this
+machine; a new `config.h` (for example a different font size) only takes effect
+after `exit` from the X session and a fresh `startx`.
 
-## 12. Valkuilen die hier al in zitten (niet opnieuw uitzoeken)
+## 12. Pitfalls that are already solved here (no need to rediscover them)
 
-- **Braille-font**: `fonts[]` in `~/dwm-setup/dwm/config.h` heeft `Adwaita Mono`
-  als derde font; Xft valt per teken terug (zie `drw.c`). Op 14 pt is de cel
-  32 px en past die precies in de balk van 33 px. 20 pt wordt boven en onder
-  afgekapt, 10 pt zijn onleesbare stippen. Maten vergelijkt u met
-  `~/dwm-setup/fonts/braille-maten.py` (die schrijft `fonts/braille-maten.png`),
-  zonder X te herstarten.
-- **Cache in `~`**: alle scripts schrijven naar `${XDG_CACHE_HOME:-$HOME/.cache}/dwmblocks/`.
-  Een relatief cache-naam is fout, want dwmblocks start blokken met `$HOME` als
-  werkmap en schreef dan `~/cpubarscache`.
-- **`set -u` in de scripts**: een ongezet variabel in een script breekt het stil
-  op de betreffende regel; de host-config moet dus geladen zijn via
+- **Braille font**: `fonts[]` in `~/dwm-setup/dwm/config.h` has `Adwaita Mono`
+  as the third font; Xft falls back per glyph (see `drw.c`). At 14 pt the cell
+  is 32 px and fits exactly in the 33 px bar. 20 pt is clipped top and bottom,
+  10 pt gives unreadable dots. Compare sizes with
+  `~/dwm-setup/fonts/braille-maten.py` (which writes `fonts/braille-maten.png`)
+  without restarting X.
+- **Cache in `~`**: all scripts write to
+  `${XDG_CACHE_HOME:-$HOME/.cache}/dwmblocks/`. A relative cache name is wrong,
+  because dwmblocks starts blocks with `$HOME` as working directory and then
+  wrote `~/cpubarscache`.
+- **`set -u` in the scripts**: an unset variable breaks a script silently at
+  that line, so the host config must be loaded through
   `/opt/dwmblocks/config/host.sh`.
-- **Permissies**: `755` op de scripts, niet `711`.
-- **`config/hosts/<hostname>`**: naam moet exact matchen met `hostname`.
+- **Permissions**: `755` on the scripts, not `711`.
+- **`config/hosts/<hostname>`**: the name must match `hostname` exactly.
+- **Modifier masks**: `MODKEY` is already `Mod4Mask`, so writing `MODKEY|Mod4Mask`
+  adds nothing. Two places in `config.h` show this: the gap keys used to be
+  `MOD+Mod4+…` and collided with tags 6–9/0, and the `rotatestack`/`inplacerotate`
+  rules on `MOD4Mask + j/k` are identical to the `focusstack` rules on `MODKEY +
+  j/k`. Check the effective combination, not the name.
 
-## 13. Terugdraaien
+## 13. Undoing everything
 
-Alles staat op drie plekken; veeg ze af in omgekeerde volgorde:
+Everything lives in three places; clear them in reverse order:
 
 ```sh
 cd ~/

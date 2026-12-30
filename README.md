@@ -1,51 +1,63 @@
 # dwm-setup
 
-Persoonlijke dwm-desktopopzet (Arch), versiebeheerd zodat verbeteringen traceerbaar zijn.
+Personal dwm desktop setup (Arch), under version control so that changes stay
+traceable.
 
-## Inhoud
+## Contents
 
-| Map/bestand | Beschrijving |
+| Directory/file | Description |
 |---|---|
-| `dwm/` | dwm-flexipatch 6.8. Aan/uit te zetten patches staan in `patches.def.h`; nu aan: vanitygaps, rotatestack, cool_autostart, seamless restart, pertag, movestack, cfacts, renamed scratchpads, noborder, warp (+ tagicons/bar-indicators in kern). Eigen instellingen in `config.h`. Wordt geïnstalleerd naar `/usr/local/bin/dwm`. |
-| `dmenu/` | Stock dmenu, geïnstalleerd naar `/usr/local/bin/dmenu`. Menu via `MOD+p` / `MOD+s`. |
-| `dwmblocks/` | Actieve statusbar (`/usr/local/bin/dwmblocks`); blokken in `blocks.h` (temp, CPU-bars, disk ×2, updates, weer ×2, klok). |
-| `dwmblockscripts/` | De scripts die dwmblocks aanroept (`sb-temp`, `sb-battery`, `sb-cpubars`, `sb-disk*`, `sb-forecast*`, `pacupdate`, `buienradar`). |
-| `config/` | Hardware-agnostische configuratie: `common.sh` (standaarden) + `hosts/<hostname>` (per machine: sensor, weerlocaties). Scripts vallen netjes weg als hardware/tooling ontbreekt. |
-| `dwmscripts/` | Overige scripts (o.a. `screenshot.sh`). |
-| `xinitrc` | Kopie voor `~/.xinitrc`: alleen eenmaligs (nitrogen, flameshot, pavucontrol, xset) en `exec dwm`. Services (dunst, picom, redshift, dwmblocks) starten via `autostart[]` in `dwm/config.h`. |
-| `fonts/` | `material-design-icons-extended.ttf` (nodig voor de bar-iconen). |
+| `dwm/` | dwm-flexipatch 6.8. Patches are toggled in `patches.def.h`; currently on: vanitygaps, rotatestack, cool_autostart, seamless restart, selfrestart, pertag, movestack, cfacts, renamed scratchpads, noborder, warp, tile + monocle layout (plus the bar bits ltsymbol/status/tags/wintitle). Own settings in `config.h`. Installed to `/usr/local/bin/dwm`. |
+| `dmenu/` | Stock dmenu, installed to `/usr/local/bin/dmenu`. Menu through `MOD+p`. |
+| `dwmblocks/` | Active statusbar (`/usr/local/bin/dwmblocks`); blocks in `blocks.h` (temperature, CPU bars, battery, disk ×2, updates, weather ×2, volume, clock). |
+| `dwmblockscripts/` | The scripts dwmblocks calls: active are `sb-temp`, `sb-cpubars`, `sb-battery`, `sb-disk`, `sb-disk-root`, `pacupdate`, `sb-weather`, `sb-volume`. `sb-clock`, `sb-forecast*` and `buienradar` are kept but not referenced by `blocks.h`. |
+| `config/` | Hardware-agnostic configuration: `common.sh` (defaults) + `hosts/<hostname>` (per machine: sensor, weather locations). Scripts fall away neatly when hardware or tooling is missing. |
+| `dwmscripts/` | Other scripts (`screenshot.sh`, `cheatsheet-wallpaper.sh`). |
+| `xinitrc` | Copy for `~/.xinitrc`: only one-off items (nitrogen, flameshot, pavucontrol, xset) and `exec dwm`. Services (dunst, picom, redshift, dwmblocks) start through `autostart[]` in `dwm/config.h`. |
+| `fonts/` | `material-design-icons-extended.ttf` (needed for the bar icons) and `braille-maten.py`/`.png`, the measurement sheet used to pick the braille font size. |
 
-## Belangrijkste keys
+## Main keys
 
 - `MOD+p` — dmenu
-- `MOD+s` / `MOD+grave` — scratchpad-terminal (alacritty); `MOD+Ctrl+s` plakt actief venster in scratchpad, `MOD+Shift+s` = flameshot (blijft)
+- `MOD+s` / `MOD+grave` — scratchpad terminal (alacritty); `MOD+Ctrl+s` unhides all windows
 - `MOD+Shift+Return` — alacritty (terminal)
-- Volume — `MOD+Alt+↑` / `↓` / `m` (pactl + OSD via dunst). De blauwe F8–F11-functies van de
-  Kinesis Freestyle2 leveren onder Linux geen keysym (hid-generic interpreteert die HID-interface
-  niet), dlatego volume een gewone combinatie is; de XF86-regels blijven staan voor een gewoon toetsenbord
-- `MOD+Shift+j/k` — movestack (focus blijft, stack roteert)
-- `MOD+Shift+h/l/o` — cfact groter/kleiner/reset
-- `MOD+b` — bar aan/uit, `MOD+Shift+c` — venster sluiten, `MOD+Shift+r` — dwm herstarten (live), `MOD+Shift+q` — dwm afsluiten
-- `MOD+Alt+u/i/o/6-0` — gap-bediening (vanitygaps). Let op: dit was `MOD+Mod4+…`, maar dat is
-  identiek aan `MOD` omdat `MODKEY` al `Mod4Mask` is; die regels botsen met tags 6–9/0 en `MOD+u/i`
-- Elke tag onthoudt eigen layout/scratchpad-state (pertag)
+- Volume — `MOD+Alt+↑` / `↓` / `m` (pactl). There is no OSD popup: the volume
+  sits permanently at the right of the bar (`sb-volume`), and the keys nudge
+  dwmblocks with `pkill -RTMIN+10 dwmblocks` so it updates instantly. The blue
+  F8–F11 functions of the Kinesis Freestyle2 produce no keysym under Linux
+  (hid-generic does not interpret that HID interface), which is why volume got a
+  normal combination; the XF86 rules remain for an ordinary keyboard.
+- `MOD+Shift+j/k` — movestack (focus stays, stack rotates); `MOD4Mask+j/k` — rotatestack
+- `MOD+Shift+h/l/o` — cfact larger/smaller/reset
+- `MOD+b` — bar on/off, `MOD+Shift+c` — close window, `MOD+Shift+r` — dwm
+  self-restart (in practice unreliable here: a new `config.h` needs `exit` plus
+  a fresh `startx`), `MOD+Shift+q` — quit dwm
+- `MOD+Alt+u/i/o/6-9` — gap control (vanitygaps), with `Shift` for the opposite
+  direction; `MOD+Alt+0` toggles gaps, `MOD+Alt+Shift+0` resets to the default
+  gaps. Note: `MODKEY` is already `Mod4Mask`, so an extra `Mod4Mask` in a rule
+  changes nothing — that is what made the old gap bindings collide with tags
+  6–9/0
+- `MOD+Shift+s` — togglesticky (no screenshot key; flameshot runs from
+  `~/.xinitrc`, and `dwmscripts/screenshot.sh` is there for a manual run)
+- Every tag remembers its own layout/scratchpad state (pertag)
 
-## Hardware-agnostisch overzetten
+## Moving to other hardware
 
-Elk blokscript valt netjes weg (printt niets) als de hardware of tooling ontbreekt:
-`sb-temp` detecteert de CPU-sensor automatisch (voorkeur via `TEMP_SENSOR`), `sb-battery`
-toont niets op een desktop, `sb-forecast2/3` tonen niets als `WEER_LOC1/2` leeg is,
-`pacupdate` valt weg buiten Arch.
+Every block script falls away neatly (prints nothing) when the hardware or
+tooling is missing: `sb-temp` detects the CPU sensor automatically (preference
+through `TEMP_SENSOR`), `sb-battery` shows nothing on a desktop, `sb-weather 1/2`
+show nothing when `WEER_LOC1/2` is empty, `pacupdate` falls away outside Arch.
 
-Per machine hoort één bestand `config/hosts/<hostname>` (zie `config/hosts/VOORBEELD`)
-met sensor-voorkeur en weerlocaties. Alles anders staat in `config/common.sh`.
+Per machine there is one file `config/hosts/<hostname>` (see
+`config/hosts/VOORBEELD`) with the sensor preference and the weather
+locations. Everything else is in `config/common.sh`.
 
-## Installatie
+## Installation
 
-De volledige handleiding voor een schone Arch-install staat in
-[`INSTALL.md`](INSTALL.md): stap voor stap, met elke opdracht beginend in `~/`
-dus zonder twijfel over paden. Hier de korte versie (uitgangspunt: u staat in
-`~/dwm-setup`):
+The full guide for a clean Arch install is in
+[`INSTALL.md`](INSTALL.md): step by step, with every command starting in `~/`
+so there is no doubt about paths. Here the short version (assumption: you are
+in `~/dwm-setup`):
 
 ```sh
 # dwm
@@ -54,7 +66,7 @@ cd ~/dwm-setup/dwm && sudo make install
 # dmenu
 cd ~/dwm-setup/dmenu && sudo make install
 
-# dwmblocks + scripts + config (scripts verwachten /opt/dwmblocks/)
+# dwmblocks + scripts + config (scripts expect /opt/dwmblocks/)
 cd ~/dwm-setup/dwmblocks && sudo make install
 sudo mkdir -p /opt/dwmblocks
 sudo cp ~/dwm-setup/dwmblockscripts/* /opt/dwmblocks/
@@ -65,13 +77,14 @@ sudo chmod 755 /opt/dwmblocks/sb-* /opt/dwmblocks/pacupdate /opt/dwmblocks/buien
 cd ~/dwm-setup && cp xinitrc ~/.xinitrc && chmod +x ~/.xinitrc
 ```
 
-Op een nieuwe machine: na `git clone` eerst `cp ~/dwm-setup/config/hosts/VOORBEELD ~/dwm-setup/config/hosts/$(hostname)`
-aanpassen en dan hierboven installeren.
+On a new machine: after `git clone`, first copy and edit
+`~/dwm-setup/config/hosts/VOORBEELD` to
+`~/dwm-setup/config/hosts/$(hostname)`, then install as above.
 
-## Synchronisatie
+## Synchronisation
 
-Deze repo is de bron. De mappen `~/dwm`, `~/dwmblocks` en `~/dwmblockscripts`
-die hier ooit uit kwamen, zijn niet meer actueel: wat telt staat in
-`~/dwm-setup/` en de draaiende kopieën staan in `/usr/local/bin/` (binaries)
-en `/opt/dwmblocks/` (scripts + config). Na een wijziging in `~/dwm-setup/`
-dat bestand opnieuw kopiëren of installeren, anders verandert er niets.
+This repo is the source. The directories `~/dwm`, `~/dwmblocks` and
+`~/dwmblockscripts` that once came from it are no longer current: what counts
+is in `~/dwm-setup/`, and the running copies are in `/usr/local/bin/`
+(binaries) and `/opt/dwmblocks/` (scripts + config). After a change in
+`~/dwm-setup/`, copy or install that file again, otherwise nothing changes.
