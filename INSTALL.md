@@ -54,7 +54,7 @@ sudo pacman -S --needed base-devel libx11 libxinerama libxft fontconfig \
     dunst picom redshift networkmanager \
     noto-fonts noto-fonts-emoji adwaita-fonts \
     curl jq lm_sensors pacman-contrib upower \
-    pipewire wireplumber
+    pipewire wireplumber nano
 ```
 
 Why the less obvious ones:
@@ -70,6 +70,8 @@ Why the less obvious ones:
 - `feh` — sets the wallpaper from `~/.xinitrc`. Deliberately not `nitrogen`: that
   one is **not** in the Arch repositories (only AUR), so `pacman -S nitrogen`
   fails with `target not found` on a clean system.
+- `nano` — the editor used below wherever a command says `${EDITOR:-nano}`; on a
+  clean system `EDITOR` is unset (see step 3).
 - Material Design Icons is **not** a package here; the font is in the repo
   (step 4).
 
@@ -88,7 +90,17 @@ Everything below happens inside `~/dwm-setup`.
 ```sh
 cd ~/dwm-setup
 cp config/hosts/VOORBEELD "config/hosts/$(hostname)"
-$EDITOR "config/hosts/$(hostname)"
+${EDITOR:-nano} "config/hosts/$(hostname)"
+```
+
+On a clean Arch `EDITOR` is usually unset. Writing plain `$EDITOR` then collapses
+to the argument alone, so the shell tries to *run* the config file and reports
+`config/hosts/fractal: Permission denied` (`rc=126`, the file is 644). `${EDITOR:-nano}`
+falls back to nano, which is installed in step 1. To make plain `$EDITOR` work
+everywhere, set it once:
+
+```sh
+echo 'export EDITOR=nano VISUAL=nano' >> ~/.bashrc
 ```
 
 `config/hosts/<hostname>` must be named exactly like the output of `hostname`,
@@ -212,7 +224,7 @@ On a laptop the battery line is already there, so after this step the bar shows
 copy a line and edit it:
 
 ```sh
-$EDITOR ~/dwm-setup/dwmblocks/blocks.h
+${EDITOR:-nano} ~/dwm-setup/dwmblocks/blocks.h
 ```
 
 Then the three steps that always belong together:
@@ -367,6 +379,8 @@ fc-match "Material Design Icons"           # must be material-design-icons-exten
   `/opt/dwmblocks/config/host.sh`.
 - **Permissions**: `755` on the scripts, not `711`.
 - **`config/hosts/<hostname>`**: the name must match `hostname` exactly.
+- **`$EDITOR` unset**: a bare `$EDITOR file` runs the file itself and gives
+  `Permission denied`; every editor command in this guide uses `${EDITOR:-nano}`.
 - **Modifier masks**: `MODKEY` is already `Mod4Mask`, so writing `MODKEY|Mod4Mask`
   adds nothing. Two places in `config.h` show this: the gap keys used to be
   `MOD+Mod4+…` and collided with tags 6–9/0, and the `rotatestack`/`inplacerotate`
