@@ -12,6 +12,16 @@ them one by one without having to remember which directory you are in.
 | the statusbar scripts and their config | `/opt/dwmblocks/` | `sudo` |
 | cache written by the scripts | `~/.cache/dwmblocks/` | you (via `XDG_CACHE_HOME`) |
 
+**The bar is a chain of four links.** A block only appears when every link is
+in place; each link has its own "install" and its own restart (step 7b):
+
+| link | file | what it decides | how a change takes effect |
+|---|---|---|---|
+| 1. output | `dwmblockscripts/sb-*` | what is printed (or nothing) | copy to `/opt/dwmblocks/` — picked up on the next update |
+| 2. settings | `config/hosts/<hostname>` → `/opt/dwmblocks/config/` | sensor name, weather places (step 3) | copy to `/opt/dwmblocks/config/` |
+| 3. block list | `dwmblocks/blocks.h` | **which** blocks exist at all | `make && sudo make install` + restart dwmblocks |
+| 4. drawing | `dwm/config.h` (`fonts[]`) | whether the glyphs are visible | `sudo make install` in `dwm/` + new X session |
+
 The scripts in `~/dwm-setup/dwmblockscripts/` are the **source**; dwmblocks
 always calls the copy in `/opt/dwmblocks/`. After changing something in `~/`,
 copy it to `/opt/dwmblocks/` again, otherwise nothing appears to change.
@@ -90,6 +100,11 @@ are listed by:
 cd ~/dwm-setup
 sensors | grep -E "^[a-z0-9]+-"
 ```
+
+**What step 3 is not.** It does not decide which blocks appear in the bar. It
+only fills in *what a block should measure*. With a wrong `TEMP_SENSOR` the
+temperature block goes empty; the battery block needs nothing here at all, it
+works on any laptop as soon as it is listed in `blocks.h` (step 7b).
 
 ## 4. Font for the bar icons
 
@@ -173,6 +188,53 @@ done
 A block is allowed to be empty (no battery, no `WEER_LOC2`), but it must not
 print an error.
 
+## 7b. Which blocks appear: `dwmblocks/blocks.h`
+
+The loop above proves the *scripts* work. What ends up in the bar is decided by
+one other file, `~/dwm-setup/dwmblocks/blocks.h`, and that list is **compiled
+into the dwmblocks binary**:
+
+```c
+/*Icon*/      /*Command*/                   /*Interval*/ /*Signal*/
+{"󰔏 ", "/opt/dwmblocks/sb-temp",           30,          0},
+{"",     "/opt/dwmblocks/sb-battery",      60,          0},
+```
+
+- a line that is missing or commented out ⇒ no block, however good the script is;
+- a line with an empty icon `""` ⇒ the script prints its own icon (battery,
+  weather, volume do that);
+- `Signal` 10 means the block is also redrawn on `SIGRTMIN+10`, which the volume
+  keys send;
+- `Interval` is in seconds, `0` = only on a signal.
+
+On a laptop the battery line is already there, so after this step the bar shows
+`󰁹88%` without any further change. To add something else (memory, for example),
+copy a line and edit it:
+
+```sh
+$EDITOR ~/dwm-setup/dwmblocks/blocks.h
+```
+
+Then the three steps that always belong together:
+
+```sh
+cd ~/dwm-setup/dwmblocks
+make clean && make
+sudo make install
+pkill -x dwmblocks && dwmblocks &      # inside the X session
+```
+
+`pkill` alone leaves the bar empty: the `autostart[]` list in `dwm/config.h`
+starts dwmblocks **once** when dwm starts and never respawns it. So either start
+it again by hand from a terminal inside the session (as above), or log out
+(`exit`) and `startx`. The same applies to `dunst` and `picom`.
+
+> There is also a `blocks.def.h` with the same content. The Makefile copies it
+> to `blocks.h` only when `blocks.h` is missing. Edit `blocks.h`; upstream
+> ignores that file, so this repo now tracks it on purpose — if you see the
+> stock three-block list (memory, updates, date) after a fresh clone, you are
+> building from an old checkout.
+
 ## 8. `~/.xinitrc`
 
 ```sh
@@ -183,9 +245,12 @@ chmod +x ~/.xinitrc
 
 This `xinitrc` only does one-off things (feh for the wallpaper, flameshot,
 pavucontrol, xset) and `exec dwm`. Long-running services — `dunst`, `picom -f`, `redshift`,
-`dwmblocks` — start through `autostart[]` in `~/dwm-setup/dwm/config.h`, so dwm
-keeps them alive and restarts them. So do **not** put them in `~/.xinitrc` as
-well, or they will run twice.
+`dwmblocks` — start through `autostart[]` in `~/dwm-setup/dwm/config.h`. So do
+**not** put them in `~/.xinitrc` as well, or they will run twice.
+
+`autostart[]` runs once, when dwm starts; dwm does not watch these processes and
+does not restart them. Killing dwmblocks leaves the bar empty until you start it
+again or begin a new session.
 
 ## 9. First start
 
@@ -196,7 +261,10 @@ startx
 
 Check in the bar: temperature, the two braille cells (CPU per core), possibly
 the battery, two disk fields, number of updates, two weather icons, volume,
-clock.
+clock — each with its icon. On a laptop the battery block (`󰁹88%`) must be there
+without any extra configuration; if it is not, the installed dwmblocks was not
+built from the current `blocks.h` (step 7b). If the icons are missing but the
+numbers are there, that is the font, not the script (step 4 and step 12).
 
 ## 10. Background
 
@@ -205,15 +273,17 @@ cd ~/
 mkdir -p ~/Wallpapers
 # copy or download an image, then pick the one to use:
 cp ~/Downloads/image.png ~/Wallpapers/
-feh --no-xinerama --bg-fill ~/Wallpapers/image.png   # visible right away
+feh --bg-fill ~/Wallpapers/image.png    # visible right away
 echo ~/Wallpapers/image.png > ~/.config/wallpaper    # for every start
 ```
 
 `~/.xinitrc` reads that one line from `~/.config/wallpaper` and runs the same
 `feh` command, so save it before the first restart. Without that file the
-background simply stays black — nothing errors. `--no-xinerama` draws one image
-across the whole desktop instead of one copy per screen; for a repeated small
-pattern use `--bg-tile`, for stretching `--bg-scale`.
+background simply stays black — nothing errors. `--bg-fill` scales the image to
+the screen while keeping its ratio, and on several screens it draws one image
+per screen. Only add `--no-xinerama` when you want a single image stretched
+across all screens at once (that blurs a photo that was made for one screen);
+for a repeated small pattern use `--bg-tile`, for stretching `--bg-scale`.
 
 ## 11. Updating after a change
 
@@ -230,7 +300,12 @@ sudo cp -r config /opt/dwmblocks/
 # dwm or dwmblocks themselves
 cd ~/dwm-setup/dwm && sudo make install        # dwm
 cd ~/dwm-setup/dwmblocks && sudo make install  # dwmblocks
+pkill -x dwmblocks && dwmblocks &              # the new binary must actually start
 ```
+
+`make install` only replaces the file on disk; the dwmblocks that is already
+running keeps running with its old block list. After a change in `blocks.h` the
+restart in the last line is the part people forget.
 
 **When is restarting dwm dangerous:** `MOD+Shift+r` restarts dwm in place, but
 when dwm is the client of `xinit`, quitting dwm also shuts down Xorg and every
@@ -238,7 +313,44 @@ X client goes with it. In practice `MOD+Shift+r` does not work reliably on this
 machine; a new `config.h` (for example a different font size) only takes effect
 after `exit` from the X session and a fresh `startx`.
 
-## 12. Pitfalls that are already solved here (no need to rediscover them)
+## 12. Block missing or icons missing — work through this in order
+
+**The script prints, but the bar shows nothing.**
+
+```sh
+ps -u "$USER" -o pid,lstart,cmd | grep -E "[d]wmblocks"   # is it running, and since when?
+strings "$(command -v dwmblocks)" | grep -c sb-battery    # 1 = this binary knows the block
+```
+
+- `0` from `strings` → the installed binary predates the current `blocks.h`:
+  `cd ~/dwm-setup/dwmblocks && make clean && make && sudo make install`.
+- `1` but still nothing → the *running* process is the old one (it survives
+  `make install`, and `MOD+Shift+r` does not restart it either):
+  `pkill -x dwmblocks && dwmblocks &` or `exit` + `startx`.
+- `ps` finds nothing at all → dwmblocks never started, or died; it is not in
+  `~/.xinitrc` on purpose, so check `autostart[]` in `dwm/config.h` (step 8).
+- `/opt/dwmblocks/sb-battery` missing or not 755 → block silently empty
+  (step 7).
+
+**Icons are missing** (calendar in front of the clock, battery, weather, the
+volume speaker). Text is fine, only the glyphs disappear — dwm draws an
+unavailable glyph from the first font, so there is often not even a box:
+
+```sh
+fc-list | grep -i "material design"        # font installed for THIS user?
+fc-match "Material Design Icons"           # must be material-design-icons-extended.ttf
+```
+
+- `fc-match` returns `NotoSans` → step 4 was skipped, or the font went to
+  another user's `~/.local/share/fonts` (never install it with `sudo`).
+- `fc-match` is correct but the bar has no icons → dwm read the fonts when the
+  session started; finish the session with `exit` and run `startx` again.
+- Icons that are *boxes* instead of nothing, while other icons are fine → the
+  codepoint is not in Material Design Icons. Older copies of `blocks.h` used
+  `\uf2db`/`\uf073`, which are Nerd Font positions; they are replaced by the
+  `\U000F0…` glyphs of this font.
+
+## 13. Pitfalls that are already solved here (no need to rediscover them)
 
 - **Braille font**: `fonts[]` in `~/dwm-setup/dwm/config.h` has `Adwaita Mono`
   as the third font; Xft falls back per glyph (see `drw.c`). At 14 pt the cell
@@ -261,7 +373,7 @@ after `exit` from the X session and a fresh `startx`.
   rules on `MOD4Mask + j/k` are identical to the `focusstack` rules on `MODKEY +
   j/k`. Check the effective combination, not the name.
 
-## 13. Undoing everything
+## 14. Undoing everything
 
 Everything lives in three places; clear them in reverse order:
 
