@@ -27,32 +27,32 @@ KEYFONT="DejaVu-Sans-Mono-Bold"
 TXTFONT="DejaVu-Sans-Mono"
 
 # per line: "keys|description"
-COL1="MOD + p|dmenu openen
+COL1="MOD + p|open dmenu
 MOD + Shift+Enter|terminal (alacritty)
 MOD + s|scratchpad-terminal
-MOD + Enter|venster naar master
-MOD + j / k|focus omhoog / omlaag
-MOD + pijltjes|focus de richting op
-MOD + h / l|master breder / smaller
-MOD + i / d|master 1 erbij / eraf
-MOD + Shift+j / k|venster in de stack verzetten
-MOD + Space|volgende layout
+MOD + Enter|window to master
+MOD + j / k|focus up / down
+MOD + arrow keys|focus that way
+MOD + h / l|master wider / smaller
+MOD + i / d|master +1 client / -1
+MOD + Shift+j / k|move client in the stack
+MOD + Space|next layout
 MOD + t / f / m|tile / floating / monocle
-MOD + Shift+Space|venster losmaken (float)
-MOD + b|balk tonen / verbergen
-MOD + Shift+r|dwm herstarten (live)"
+MOD + Shift+Space|float / unfloat window
+MOD + b|show / hide the bar
+MOD + Shift+r|restart dwm (live)"
 
-COL2="MOD + 1..9|tag kiezen
-MOD + Shift+1..9|venster naar tag
-MOD + Ctrl+1..9|tag naast de huidige
-MOD + Shift+Tab|vorige / volgende tag
-MOD + , / .|ander beeldscherm
-MOD + Shift+, / .|venster naar scherm
-MOD + Alt + Up|volume +5%  (met OSD)
-MOD + Alt + Down|volume -5%  (met OSD)
-MOD + Alt + m|dempen / aan  (met OSD)
-MOD + Alt + 0|gaps uit / aan
-elke tag|onthoudt eigen layout"
+COL2="MOD + 1..9|select tag
+MOD + Shift+1..9|window to tag
+MOD + Ctrl+1..9|tag next to current
+MOD + Shift+Tab|previous / next tag
+MOD + , / .|other monitor
+MOD + Shift+, / .|window to monitor
+MOD + Alt + Up|volume +5%  (with OSD)
+MOD + Alt + Down|volume -5%  (with OSD)
+MOD + Alt + m|mute / unmute  (with OSD)
+MOD + Alt + 0|gaps off / on
+each tag|remembers its layout"
 
 ARGS=()
 add_column () {
@@ -72,13 +72,13 @@ magick "$SRC" \
   -fill "rgba(10,10,14,0.80)" \
   -draw "roundrectangle $X,$Y $((X+PANEL_W)),$((Y+PANEL_H)) 40,40" \
   -font DejaVu-Sans-Bold -pointsize 68 -fill white \
-  -annotate "+$((X+70))+$TITLE_Y" "dwm - snelkoppelingen" \
+  -annotate "+$((X+70))+$TITLE_Y" "dwm - key bindings" \
   -font DejaVu-Sans -pointsize 34 -fill "#9aa0a6" \
-  -annotate "+$((X+70))+$SUB_Y" "MOD = Windows-toets   |   volume via pactl, melding via dunst" \
+  -annotate "+$((X+70))+$SUB_Y" "MOD = Windows key   |   volume through pactl, notification through dunst" \
   -font DejaVu-Sans-Bold -pointsize 46 -fill "#f2c14e" \
-  -annotate "+$COL1_X+$HEAD_Y" "Vensters & indeling" \
-  -annotate "+$COL2_X+$HEAD_Y" "Tags, schermen & volume" \
+  -annotate "+$COL1_X+$HEAD_Y" "Windows & layout" \
+  -annotate "+$COL2_X+$HEAD_Y" "Tags, monitors & volume" \
   "${ARGS[@]}" \
   "$DST"
 
-echo "klaar: $DST"
+echo "done: $DST"
