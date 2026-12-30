@@ -401,6 +401,14 @@ feh --bg-fill ~/Wallpapers/image.png    # visible right away
 echo ~/Wallpapers/image.png > ~/.config/wallpaper    # for every start
 ```
 
+A ready-made example, CC0 wallpapers that come in sizes for large screens:
+
+```sh
+curl -o ~/Wallpapers/arch_nz.png https://roboticoverlords.org/wallpapers/arch_nz.png
+feh --bg-fill ~/Wallpapers/arch_nz.png
+echo ~/Wallpapers/arch_nz.png > ~/.config/wallpaper
+```
+
 `~/.xinitrc` reads that one line from `~/.config/wallpaper` and runs the same
 `feh` command, so save it before the first restart. Without that file the
 background simply stays black — nothing errors. `--bg-fill` scales the image to

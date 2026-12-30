@@ -3,6 +3,17 @@
 Personal dwm desktop setup (Arch), under version control so that changes stay
 traceable.
 
+![Empty desktop with the full statusbar](docs/screenshot.png)
+
+Empty workspace, so the bar is the only thing on screen: tag labels, layout
+symbol, then the blocks — CPU package temperature, per-core braille bars, two
+disks, package updates, weather ×2, volume, clock. The image was made on a
+throwaway X server (`Xephyr` inside `Xvfb`, no windows, no personal data), not
+from a working desktop.
+
+Wallpaper: [arch_nz by RoboticOverlords](https://roboticoverlords.org/wallpapers/),
+CC0.
+
 ## Contents
 
 | Directory/file | Description |
@@ -14,6 +25,7 @@ traceable.
 | `config/` | Hardware-agnostic configuration: `common.sh` (defaults) + `hosts/<hostname>` (per machine: sensor, weather locations). Scripts fall away neatly when hardware or tooling is missing. |
 | `dwmscripts/` | Other scripts (`screenshot.sh`, `cheatsheet-wallpaper.sh`). |
 | `xinitrc` | Copy for `~/.xinitrc`: only one-off items (feh for the wallpaper, flameshot, pavucontrol, xset) and `exec dwm`. Services (dunst, picom, redshift, dwmblocks) start through `autostart[]` in `dwm/config.h`. |
+| `docs/` | Screenshots used by this README. |
 | `fonts/` | `material-design-icons-extended.ttf` (needed for the bar icons) and `braille-maten.py`/`.png`, the measurement sheet used to pick the braille font size. |
 
 ## Main keys
