@@ -1083,18 +1083,20 @@ static const Key keys[] = {
 	{ MODKEY,                       XK_Escape,     setkeymode,             {.ui = COMMANDMODE} },
 	#endif // KEYMODES_PATCH
 	{ MODKEY,                       XK_p,          spawn,                  {.v = dmenucmd } },
-	/* volume keys (PipeWire/PulseAudio via pactl + OSD via dunst) */
-	{ 0,                            XF86XK_AudioRaiseVolume, spawn,              SHCMD("pactl set-sink-volume @DEFAULT_SINK@ +5%; notify-send -t 1500 -h string:x-dunst-stack-tag:volume Volume \"$(pactl get-sink-volume @DEFAULT_SINK@ | grep -oE '[0-9]+%' | head -1)\"") },
-	{ 0,                            XF86XK_AudioLowerVolume, spawn,              SHCMD("pactl set-sink-volume @DEFAULT_SINK@ -5%; notify-send -t 1500 -h string:x-dunst-stack-tag:volume Volume \"$(pactl get-sink-volume @DEFAULT_SINK@ | grep -oE '[0-9]+%' | head -1)\"") },
-	{ 0,                            XF86XK_AudioMute,        spawn,              SHCMD("pactl set-sink-mute @DEFAULT_SINK@ toggle; notify-send -t 1500 -h string:x-dunst-stack-tag:volume Volume \"$(pactl get-sink-mute @DEFAULT_SINK@ | grep -oE '(muted|unmuted)')\"") },
+	/* volume keys (PipeWire/PulseAudio via pactl). Er gaat geen dunst-melding
+	   meer uit: het volume staat permanent rechts in de balk via het
+	   sb-volume-blok, dat hier op SIGRTMIN+10 wordt bijgewerkt. */
+	{ 0,                            XF86XK_AudioRaiseVolume, spawn,              SHCMD("pactl set-sink-volume @DEFAULT_SINK@ +5%; pkill -RTMIN+10 dwmblocks") },
+	{ 0,                            XF86XK_AudioLowerVolume, spawn,              SHCMD("pactl set-sink-volume @DEFAULT_SINK@ -5%; pkill -RTMIN+10 dwmblocks") },
+	{ 0,                            XF86XK_AudioMute,        spawn,              SHCMD("pactl set-sink-mute @DEFAULT_SINK@ toggle; pkill -RTMIN+10 dwmblocks") },
 	/* volume via gewone toetsen. De Kinesis Freestyle2 heeft zijn multimediafuncties
 	   als blauwe secondary actions op F8-F11 (mute/vol-./vol+/calc); die HID-interface
 	   wordt door hid-generic niet geinterpreteerd, dus zonder userspace-driver
 	   (kfreestyle2d) komt er geen keysym bij X aan. Win+Alt is vrij (alleen j/k
 	   in gebruik), dus volume krijgt hier een normale combinatie. */
-	{ MODKEY|Mod1Mask,              XK_Up,         spawn,              SHCMD("pactl set-sink-volume @DEFAULT_SINK@ +5%; notify-send -t 1500 -h string:x-dunst-stack-tag:volume Volume \"$(pactl get-sink-volume @DEFAULT_SINK@ | grep -oE '[0-9]+%' | head -1)\"") },
-	{ MODKEY|Mod1Mask,              XK_Down,       spawn,              SHCMD("pactl set-sink-volume @DEFAULT_SINK@ -5%; notify-send -t 1500 -h string:x-dunst-stack-tag:volume Volume \"$(pactl get-sink-volume @DEFAULT_SINK@ | grep -oE '[0-9]+%' | head -1)\"") },
-	{ MODKEY|Mod1Mask,              XK_m,          spawn,              SHCMD("pactl set-sink-mute @DEFAULT_SINK@ toggle; notify-send -t 1500 -h string:x-dunst-stack-tag:volume Volume \"$(pactl get-sink-mute @DEFAULT_SINK@ | grep -oE '(muted|unmuted)')\"") },
+	{ MODKEY|Mod1Mask,              XK_Up,         spawn,              SHCMD("pactl set-sink-volume @DEFAULT_SINK@ +5%; pkill -RTMIN+10 dwmblocks") },
+	{ MODKEY|Mod1Mask,              XK_Down,       spawn,              SHCMD("pactl set-sink-volume @DEFAULT_SINK@ -5%; pkill -RTMIN+10 dwmblocks") },
+	{ MODKEY|Mod1Mask,              XK_m,          spawn,              SHCMD("pactl set-sink-mute @DEFAULT_SINK@ toggle; pkill -RTMIN+10 dwmblocks") },
 	{ MODKEY|ShiftMask,             XK_Return,     spawn,                  {.v = termcmd } },
 	#if RIODRAW_PATCH
 	{ MODKEY|ControlMask,           XK_p,          riospawnsync,           {.v = dmenucmd } },

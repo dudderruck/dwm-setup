@@ -1,0 +1,26 @@
+#!/bin/sh
+# Volume in de statusbalk: icoon + percentage, constant in beeld.
+#
+# Ververst niet primair op timer maar op signaal: de volumetoetsen in
+# dwm/config.h sturen na het zetten van het volume "pkill -RTMIN+10 dwmblocks",
+# en het blok in dwmblocks/blocks.h heeft signaal 10. De interval van 30 s is
+# alleen een vangnet als het volume elders verandert (pavucontrol, een andere
+# sessie).
+
+sink=${VOL_SINK:-@DEFAULT_SINK@}
+
+vol=$(pactl get-sink-volume "$sink" 2>/dev/null | grep -oE '[0-9]+%' | head -1 | tr -d '%')
+[ -n "$vol" ] || exit 0
+mute=$(pactl get-sink-mute "$sink" 2>/dev/null | grep -c '^Mute: yes')
+
+if [ "$mute" -eq 1 ] || [ "$vol" -eq 0 ]; then
+    icon="󰖁"   # U+F0581 volume-off
+elif [ "$vol" -ge 70 ]; then
+    icon="󰕾"   # U+F057E volume-high
+elif [ "$vol" -ge 30 ]; then
+    icon="󰖀"   # U+F0580 volume-medium
+else
+    icon="󰕿"   # U+F057F volume-low
+fi
+
+printf '%s %s%%\n' "$icon" "$vol"
