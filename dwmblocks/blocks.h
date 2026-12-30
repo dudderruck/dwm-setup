@@ -15,17 +15,18 @@
 //
 // Comment a line out with // to drop a block; copy a line to add one.
 // A block with nothing to say prints nothing (no battery on a desktop, empty
-// WEER_LOC2) and leaves only the " | " separator.
+// WEATHER_LOC2) and leaves only the " | " separator.
 static const Block blocks[] = {
 	/*Icon*/	/*Command*/		/*Update Interval*/	/*Update Signal*/
 	{"󰔏 ", "/opt/dwmblocks/sb-temp", 30, 0},              // CPU temperature (sensor: config/hosts/<hostname>)
 	{"󰻠 ", "/opt/dwmblocks/sb-cpubars", 5, 0},            // braille load bars, one per core
 	{"", "/opt/dwmblocks/sb-battery", 60, 0},             // laptop: icon + percentage; empty on a desktop
+	{"", "/opt/dwmblocks/sb-net", 30, 0},                 // wired, else wifi + SSID, else the "down" glyph
 	{"󰿠 ", "/opt/dwmblocks/sb-disk-root", 360, 0},        // "/" usage, always in terabytes
 	{"󰠦 ", "/opt/dwmblocks/sb-disk", 360, 0},             // "/home" usage, always in terabytes
 	{"󰃤 ", "/opt/dwmblocks/pacupdate",  3600, 0},         // number of pending updates
-	{"", "/opt/dwmblocks/sb-weather 1", 3600, 0},         // WEER_LOC1, icon comes from the script
-	{"", "/opt/dwmblocks/sb-weather 2", 3600, 0},         // WEER_LOC2, drops away when that name is empty
+	{"", "/opt/dwmblocks/sb-weather 1", 3600, 0},         // WEATHER_LOC1, icon comes from the script
+	{"", "/opt/dwmblocks/sb-weather 2", 3600, 0},         // WEATHER_LOC2, drops away when that name is empty
 	{"", "/opt/dwmblocks/sb-volume", 30, 10},             // signal 10 = SIGRTMIN+10, sent by the volume keys
 	{"󰃭 ", "date '+%b %d (%a) %I:%M%p'", 5, 0},           // calendar icon + clock
 };

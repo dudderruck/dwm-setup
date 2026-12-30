@@ -18,3 +18,17 @@ TEMP_SENSOR=""
 # Locations for the two weather blocks (wttr.in names).
 WEATHER_LOC1="Delft"
 WEATHER_LOC2=""               # empty = this weather block drops away
+
+# Network block. Both names are optional: unset = detect from /sys/class/net,
+# set-but-empty ("") = do not look for that kind at all. A laptop without an
+# ethernet connector usually wants NET_ETH="".
+NET_ETH=""                    # e.g. eno1, or "" on a laptop without a jack
+NET_WLAN=""                   # e.g. wlan0
+
+# Braille load block: percent a core must reach before its dot lights up.
+# Default 25. A 4-core / 8-thread laptop fits one braille cell and throttles
+# few cores at a time, so 10-15 there; a 16-thread desktop is fine at 25.
+CPU_THRESHOLD="25"
+
+# sb-battery needs nothing here: it finds BAT* in /sys/class/power_supply and
+# prints nothing on a machine without a battery.

@@ -13,3 +13,10 @@ WEATHER_LOC2="Pecs"
 # GPS for buienradar (lat / lon), used by dwmblockscripts/buienradar.
 SHOWER_LAT="52.01"
 SHOWER_LON="4.36"
+
+# Deliberately NOT set here, so sb-net detects the interfaces from
+# /sys/class/net on every machine:
+#   NET_ETH / NET_WLAN   interface name; set-but-empty ("") disables that kind
+#                        (a laptop without an ethernet port: NET_ETH="")
+#   CPU_THRESHOLD        braille load block: percent a core must reach to light
+#                        a dot (default 25; a laptop with few threads needs less)

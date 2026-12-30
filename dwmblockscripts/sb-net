@@ -1,0 +1,59 @@
+#!/bin/sh
+# Network block: wired first, then wifi, then "down".
+#
+#   󰈀 2.5G      a cable with carrier on NET_ETH (speed from /sys, if known)
+#   󰖩 Thuis     wifi: icon + SSID (signal dBm is optional, see NET_SHOW_SIGNAL)
+#   󰖪           no cable and no wifi connection
+#
+# Interfaces are detected from /sys/class/net; override them in
+# config/common.sh or config/hosts/<hostname> with NET_ETH / NET_WLAN (an empty
+# value disables that kind, handy on a laptop without an ethernet port).
+# With no cable and no wifi connection the block shows the "down" glyph; when
+# the machine has no ethernet port and no wifi at all it prints nothing, so the
+# block drops away instead of showing an error.
+set -u
+
+for HOSTCONF in "${DWMSETUP_CONF:-}" "$(dirname "$0")/config" "$(dirname "$0")/../config" /opt/dwmblocks/config; do
+	[ -f "$HOSTCONF/host.sh" ] && { . "$HOSTCONF/host.sh"; break; }
+done
+
+# ${VAR+..} distinguishes "set but empty" (= disable this kind) from "unset"
+# (= detect it here), so a host file can switch ethernet off on a laptop.
+if [ -n "${NET_ETH+set}" ]; then eth="$NET_ETH"; else
+	eth=$(ls /sys/class/net 2>/dev/null | grep -E '^(en|eth)' | grep -vE '^(docker|virbr|br-)' | head -1)
+fi
+if [ -n "${NET_WLAN+set}" ]; then wlan="$NET_WLAN"; else
+	wlan=$(ls /sys/class/net 2>/dev/null | grep -E '^(wl|wlan)' | head -1)
+fi
+
+wired () {
+	[ -n "$eth" ] && [ "$(cat "/sys/class/net/$eth/carrier" 2>/dev/null)" = "1" ]
+}
+
+wifi_ssid () {
+	# iw gives the association directly; nmcli works without it.
+	if command -v iw >/dev/null; then
+		iw dev "$wlan" link 2>/dev/null | awk '/^SSID:/ {sub(/^SSID: /, ""); print; exit}'
+	elif command -v nmcli >/dev/null; then
+		nmcli -t -f active,ssid dev wifi 2>/dev/null | awk -F: '$1=="yes" {print $2; exit}'
+	fi
+}
+
+if wired; then
+	# /sys reports the link speed in Mbit/s; -1 or 4294967295 means unknown.
+	speed=$(cat "/sys/class/net/$eth/speed" 2>/dev/null)
+	case "$speed" in ''|*[!0-9]*) speed="" ;; 4294967295) speed="" ;; *)
+		speed=" $(awk -v m="$speed" 'BEGIN { printf "%gG", m / 1000 }')" ;;
+	esac
+	printf '%s %s%s' '󰈀' "$eth" "$speed"
+	exit 0
+fi
+
+if [ -n "$wlan" ] && ssid=$(wifi_ssid) && [ -n "$ssid" ]; then
+	# SSIDs get long fast; the bar has a fixed budget per block.
+	[ ${NET_KEEP_SSID:-1} = 1 ] || ssid=""
+	printf '%s %s' '󰖩' "${ssid:0:18}"
+	exit 0
+fi
+
+printf '%s' '󰖪'

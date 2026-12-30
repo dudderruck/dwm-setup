@@ -13,6 +13,12 @@
 # Note: the bar font must cover braille. "monospace" (Noto Sans Mono) does
 # NOT have those glyphs; "Adwaita Mono" does (dwm/config.h fonts[]).
 
+# Read the config so CPU_THRESHOLD can be set per machine; the environment
+# still wins, because ~/.config/environment.d is the usual place for it.
+for HOSTCONF in "${DWMSETUP_CONF:-}" "$(dirname "$0")/config" "$(dirname "$0")/../config" /opt/dwmblocks/config; do
+	[ -f "$HOSTCONF/host.sh" ] && { . "$HOSTCONF/host.sh"; break; }
+done
+
 CPU_THRESHOLD="${CPU_THRESHOLD:-${CPU_DREMPEL:-25}}"   # CPU_DREMPEL: old name
 
 # Cache in the cache directory (tmpfs-friendly, no SSD wear). Absolute path:

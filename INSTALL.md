@@ -56,7 +56,7 @@ sudo pacman -S --needed base-devel libx11 libxinerama libxft fontconfig \
     curl jq lm_sensors pacman-contrib upower \
     pipewire wireplumber nano
 # laptop only:
-sudo pacman -S --needed brightnessctl
+sudo pacman -S --needed brightnessctl iw
 ```
 
 Why the less obvious ones:
@@ -76,6 +76,8 @@ Why the less obvious ones:
   clean system `EDITOR` is unset (see step 3).
 - Material Design Icons is **not** a package here; the font is in the repo
   (step 4).
+- `iw` (laptop) — `sb-net` reads the wifi SSID and link with it; without `iw` it
+  falls back to `nmcli`, which needs NetworkManager.
 - `brightnessctl` (laptop) — writes `/sys/class/backlight`, which is what the
   brightness keys in `dwm/config.h` call. `xbacklight` is only the fallback and
   fails on most laptops.
@@ -272,7 +274,7 @@ cd ~/
 for s in /opt/dwmblocks/sb-temp /opt/dwmblocks/sb-cpubars /opt/dwmblocks/sb-battery \
          /opt/dwmblocks/sb-disk-root /opt/dwmblocks/sb-disk /opt/dwmblocks/pacupdate \
          "/opt/dwmblocks/sb-weather 1" "/opt/dwmblocks/sb-weather 2" \
-         /opt/dwmblocks/sb-volume; do
+         /opt/dwmblocks/sb-net /opt/dwmblocks/sb-volume; do
   printf "%-34s -> " "$s"; sh -c "$s"; echo "rc=$?"
 done
 ```
@@ -348,6 +350,29 @@ again or begin a new session.
 
 Neither of these is a dwm setting. The touchpad belongs to the X input driver,
 the top-row keys to the firmware plus a keybinding.
+
+**The per-machine file.** The repo ships a filled-in example for this laptop as
+`config/hosts/elitebook`. Rename it to what `hostname` prints (that is the only
+name `config/host.sh` looks for):
+
+```sh
+cd ~/dwm-setup/config/hosts
+mv elitebook "$(hostname)"
+```
+
+What is already set there, and why:
+
+| Variable | Value on the x360 1040 G8 | Reason |
+|---|---|---|
+| `TEMP_SENSOR` | `coretemp-isa-0000` | Tiger Lake reports through coretemp; the block shows `Package id 0` |
+| `WEATHER_LOC1/2` | one location, second empty | keeps the bar short on a 1920-wide panel |
+| `NET_ETH` | `""` (off) | this model has no ethernet connector, so do not search for one |
+| `NET_WLAN` | `wlan0` | Intel AX201 under iwlwifi |
+| `CPU_THRESHOLD` | `15` | 4 cores / 8 threads fit one braille cell; laptops light few cores at a time |
+
+After changing it: `sudo cp -r ~/dwm-setup/config /opt/dwmblocks/config` and
+`pkill -SIGRTMIN+1 dwmblocks`-style refresh is not needed for these, the next
+block run picks them up (temperature within 30 s, network within 30 s).
 
 **Tap-to-click.** Copy the file from the repo and restart X:
 
