@@ -25,6 +25,8 @@ CC0.
 | `config/` | Hardware-agnostic configuration: `common.sh` (defaults) + `hosts/<hostname>` (per machine: sensor, weather locations). Scripts fall away neatly when hardware or tooling is missing. |
 | `dwmscripts/` | Other scripts (`screenshot.sh`, `cheatsheet-wallpaper.sh`). |
 | `xinitrc` | Copy for `~/.xinitrc`: only one-off items (feh for the wallpaper, flameshot, pavucontrol, xset) and `exec dwm`. Services (dunst, picom, redshift, dwmblocks) start through `autostart[]` in `dwm/config.h`. |
+| `xorg/` | `40-touchpad.conf`: tap-to-click, clickfinger right click and natural
+  scrolling for laptops, copied to `/etc/X11/xorg.conf.d/` (see `INSTALL.md` step 8b). |
 | `docs/` | Screenshots used by this README. |
 | `fonts/` | `material-design-icons-extended.ttf` (needed for the bar icons) and `braille-maten.py`/`.png`, the measurement sheet used to pick the braille font size. |
 
@@ -33,6 +35,9 @@ CC0.
 - `MOD+p` — dmenu
 - `MOD+s` / `MOD+grave` — scratchpad terminal (alacritty); `MOD+Ctrl+s` unhides all windows
 - `MOD+Shift+Return` — alacritty (terminal)
+- Brightness (laptop) — the F2/F3 legends, through `brightnessctl` with an
+  `xbacklight` fallback. Whether those keys send anything without Fn depends on
+  the Fn Lock (Fn+Esc); `INSTALL.md` step 8b has the `xev`/`evtest` route.
 - Volume — `MOD+Alt+↑` / `↓` / `m` (pactl). There is no OSD popup: the volume
   sits permanently at the right of the bar (`sb-volume`), and the keys nudge
   dwmblocks with `pkill -RTMIN+10 dwmblocks` so it updates instantly. The blue

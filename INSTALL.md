@@ -55,6 +55,8 @@ sudo pacman -S --needed base-devel libx11 libxinerama libxft fontconfig \
     noto-fonts noto-fonts-emoji adwaita-fonts \
     curl jq lm_sensors pacman-contrib upower \
     pipewire wireplumber nano
+# laptop only:
+sudo pacman -S --needed brightnessctl
 ```
 
 Why the less obvious ones:
@@ -74,6 +76,9 @@ Why the less obvious ones:
   clean system `EDITOR` is unset (see step 3).
 - Material Design Icons is **not** a package here; the font is in the repo
   (step 4).
+- `brightnessctl` (laptop) — writes `/sys/class/backlight`, which is what the
+  brightness keys in `dwm/config.h` call. `xbacklight` is only the fallback and
+  fails on most laptops.
 
 ## 2. Fetch the repo into `~`
 
@@ -338,6 +343,58 @@ pavucontrol, xset) and `exec dwm`. Long-running services — `dunst`, `picom -f`
 `autostart[]` runs once, when dwm starts; dwm does not watch these processes and
 does not restart them. Killing dwmblocks leaves the bar empty until you start it
 again or begin a new session.
+
+## 8b. Laptop only: tap-to-click and the top-row keys
+
+Neither of these is a dwm setting. The touchpad belongs to the X input driver,
+the top-row keys to the firmware plus a keybinding.
+
+**Tap-to-click.** Copy the file from the repo and restart X:
+
+```sh
+sudo cp ~/dwm-setup/xorg/40-touchpad.conf /etc/X11/xorg.conf.d/40-touchpad.conf
+```
+
+An `xorg.conf.d` file is only read when the server starts, so log out of X
+completely and start it again. Check afterwards:
+
+```sh
+xinput list                                    # the touchpad must be listed
+xinput list-props <touchpad-id> | grep -i tap   # "Tapping Default:  1" = on
+```
+
+If `xinput list` does not show a touchpad at all, the kernel is not seeing the
+device and no X setting will help; on a recent laptop that usually means the
+I2C digitiser driver is not loaded, which `dmesg | grep -iE "i2c|touch"` shows.
+
+**Top-row keys (brightness, volume, mute).** First find out whether the key
+reaches X at all, because that decides where the fix belongs:
+
+```sh
+xev | grep -A1 KeyPress     # press the key in the xev window
+```
+
+- A keysym appears, e.g. `MonBrightnessUp`: the key works and only the binding
+  was missing. `dwm/config.h` now binds `MonBrightnessUp`/`MonBrightnessDown` to
+  `brightnessctl`, so install that and rebuild dwm:
+
+  ```sh
+  sudo pacman -S --needed brightnessctl
+  cd ~/dwm-setup/dwm && make && sudo make install
+  ```
+
+  Then check that the backlight is reachable at all: `ls /sys/class/backlight/`
+  and `brightnessctl info`. An empty `/sys/class/backlight/` means the firmware
+  does not hand the backlight to the kernel, and `xbacklight` will fail too; on
+  Intel that is what the `acpi_backlight=native` (or `=vendor`) boot parameter
+  is for.
+- Nothing at all in `xev`: the key never reaches X. Try the Fn Lock first (Fn+Esc
+  on HP): the x360 G8 defaults its top row to F1–F12, so brightness and volume
+  need Fn unless that lock is on. If Fn plus the key still gives nothing, look
+  one layer down with `sudo evtest` and pick the keyboard device. An event in
+  `evtest` but not in `xev` means X is not mapping it; no event in `evtest`
+  either means the ACPI/firmware side, which is a kernel question and not
+  something dwm can fix.
 
 ## 9. First start
 

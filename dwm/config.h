@@ -1089,6 +1089,14 @@ static const Key keys[] = {
 	{ 0,                            XF86XK_AudioRaiseVolume, spawn,              SHCMD("pactl set-sink-volume @DEFAULT_SINK@ +5%; pkill -RTMIN+10 dwmblocks") },
 	{ 0,                            XF86XK_AudioLowerVolume, spawn,              SHCMD("pactl set-sink-volume @DEFAULT_SINK@ -5%; pkill -RTMIN+10 dwmblocks") },
 	{ 0,                            XF86XK_AudioMute,        spawn,              SHCMD("pactl set-sink-mute @DEFAULT_SINK@ toggle; pkill -RTMIN+10 dwmblocks") },
+	{ 0,                            XF86XK_AudioMicMute,     spawn,              SHCMD("pactl set-source-mute @DEFAULT_SOURCE@ toggle") },
+	/* screen brightness (laptop only). brightnessctl writes /sys/class/backlight
+	   and is what actually works on most laptops; xbacklight goes through
+	   X/Randr and only works when the firmware exports a Randr backlight.
+	   On the HP EliteBook these keys are the F2/F3 legends; whether they send
+	   anything at all without Fn depends on the Fn Lock (Fn+Esc). */
+	{ 0,                            XF86XK_MonBrightnessUp,   spawn,             SHCMD("brightnessctl set 10%+ 2>/dev/null || xbacklight -inc 10") },
+	{ 0,                            XF86XK_MonBrightnessDown, spawn,             SHCMD("brightnessctl set 10%- 2>/dev/null || xbacklight -dec 10") },
 	/* volume through ordinary keys. The Kinesis Freestyle2 has its multimedia
 	   functions as blue secondary actions on F8-F11 (mute/vol-/vol+/calc); that
 	   HID interface is not interpreted by hid-generic, so without a userspace
