@@ -40,7 +40,7 @@ manager; this setup starts through `xinit` (`startx`).
 cd ~/
 sudo pacman -S --needed base-devel libx11 libxinerama libxft fontconfig \
     xorg-xinit xorg-server xorg-xrandr xorg-xset xorg-xrdb \
-    alacritty nitrogen flameshot pavucontrol \
+    alacritty feh flameshot pavucontrol \
     dunst picom redshift networkmanager \
     noto-fonts noto-fonts-emoji adwaita-fonts \
     curl jq lm_sensors pacman-contrib upower \
@@ -57,6 +57,9 @@ Why the less obvious ones:
 - `lm_sensors` — `sensors` for the temperature block.
 - `pipewire`/`wireplumber` + `pavucontrol` — `pactl` drives the volume keys and
   the volume block.
+- `feh` — sets the wallpaper from `~/.xinitrc`. Deliberately not `nitrogen`: that
+  one is **not** in the Arch repositories (only AUR), so `pacman -S nitrogen`
+  fails with `target not found` on a clean system.
 - Material Design Icons is **not** a package here; the font is in the repo
   (step 4).
 
@@ -178,8 +181,8 @@ cp xinitrc ~/.xinitrc
 chmod +x ~/.xinitrc
 ```
 
-This `xinitrc` only does one-off things (nitrogen, flameshot, pavucontrol,
-xset) and `exec dwm`. Long-running services — `dunst`, `picom -f`, `redshift`,
+This `xinitrc` only does one-off things (feh for the wallpaper, flameshot,
+pavucontrol, xset) and `exec dwm`. Long-running services — `dunst`, `picom -f`, `redshift`,
 `dwmblocks` — start through `autostart[]` in `~/dwm-setup/dwm/config.h`, so dwm
 keeps them alive and restarts them. So do **not** put them in `~/.xinitrc` as
 well, or they will run twice.
@@ -199,11 +202,18 @@ clock.
 
 ```sh
 cd ~/
-nitrogen --set-auto ~/Wallpapers   # or: --set-centered
-nitrogen --save                    # writes ~/.config/nitrogen/bg-saved.cfg
+mkdir -p ~/Wallpapers
+# copy or download an image, then pick the one to use:
+cp ~/Downloads/image.png ~/Wallpapers/
+feh --no-xinerama --bg-fill ~/Wallpapers/image.png   # visible right away
+echo ~/Wallpapers/image.png > ~/.config/wallpaper    # for every start
 ```
 
-`~/.xinitrc` runs `nitrogen --restore`, so do this before the first restart.
+`~/.xinitrc` reads that one line from `~/.config/wallpaper` and runs the same
+`feh` command, so save it before the first restart. Without that file the
+background simply stays black — nothing errors. `--no-xinerama` draws one image
+across the whole desktop instead of one copy per screen; for a repeated small
+pattern use `--bg-tile`, for stretching `--bg-scale`.
 
 ## 11. Updating after a change
 
@@ -260,5 +270,5 @@ cd ~/
 sudo rm -rf /opt/dwmblocks
 sudo rm -f /usr/local/bin/dwm /usr/local/bin/dwm-msg /usr/local/bin/dmenu /usr/local/bin/dwmblocks
 rm -f ~/.xinitrc
-rm -rf ~/.cache/dwmblocks ~/.local/share/fonts/material-design-icons-extended.ttf
+rm -rf ~/.cache/dwmblocks ~/.config/wallpaper ~/.local/share/fonts/material-design-icons-extended.ttf
 ```

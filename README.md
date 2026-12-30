@@ -13,7 +13,7 @@ traceable.
 | `dwmblockscripts/` | The scripts dwmblocks calls: active are `sb-temp`, `sb-cpubars`, `sb-battery`, `sb-disk`, `sb-disk-root`, `pacupdate`, `sb-weather`, `sb-volume`. `sb-clock`, `sb-forecast*` and `buienradar` are kept but not referenced by `blocks.h`. |
 | `config/` | Hardware-agnostic configuration: `common.sh` (defaults) + `hosts/<hostname>` (per machine: sensor, weather locations). Scripts fall away neatly when hardware or tooling is missing. |
 | `dwmscripts/` | Other scripts (`screenshot.sh`, `cheatsheet-wallpaper.sh`). |
-| `xinitrc` | Copy for `~/.xinitrc`: only one-off items (nitrogen, flameshot, pavucontrol, xset) and `exec dwm`. Services (dunst, picom, redshift, dwmblocks) start through `autostart[]` in `dwm/config.h`. |
+| `xinitrc` | Copy for `~/.xinitrc`: only one-off items (feh for the wallpaper, flameshot, pavucontrol, xset) and `exec dwm`. Services (dunst, picom, redshift, dwmblocks) start through `autostart[]` in `dwm/config.h`. |
 | `fonts/` | `material-design-icons-extended.ttf` (needed for the bar icons) and `braille-maten.py`/`.png`, the measurement sheet used to pick the braille font size. |
 
 ## Main keys
