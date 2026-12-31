@@ -23,7 +23,7 @@ CC0.
 | `dwmblocks/` | Active statusbar (`/usr/local/bin/dwmblocks`). The block list is `blocks.h` (temperature, CPU bars, battery, network, disk ×2, updates, weather ×2, volume, clock) and is **tracked in this repo**, unlike upstream dwmblocks which gitignores it; `blocks.def.h` is kept identical so a fresh clone builds the same bar. After editing it: rebuild, `sudo make install`, then restart dwmblocks (see `INSTALL.md` step 7b). |
 | `dwmblockscripts/` | The scripts dwmblocks calls: active are `sb-temp`, `sb-cpubars`, `sb-battery`, `sb-net`, `sb-disk`, `sb-disk-root`, `pacupdate`, `sb-weather`, `sb-volume`. `sb-clock`, `sb-forecast*` and `buienradar` are kept but not referenced by `blocks.h`. |
 | `config/` | Hardware-agnostic configuration: `common.sh` (defaults) + `hosts/<hostname>` (per machine: sensor, weather locations). Scripts fall away neatly when hardware or tooling is missing. |
-| `dwmscripts/` | Other scripts (`screenshot.sh`, `cheatsheet-wallpaper.sh`). |
+| `dwmscripts/` | Other scripts (`setup-host.sh` detects the machine and writes both config files, `screenshot.sh`, `cheatsheet-wallpaper.sh`). |
 | `xinitrc` | Copy for `~/.xinitrc`: only one-off items (feh for the wallpaper, flameshot, pavucontrol, xset) and `exec dwm`. Services (dunst, picom, redshift, dwmblocks) start through `autostart[]` in `dwm/config.h`. |
 | `xorg/` | `40-touchpad.conf`: tap-to-click, clickfinger right click and natural
   scrolling for laptops, copied to `/etc/X11/xorg.conf.d/` (see `INSTALL.md` step 8b). |

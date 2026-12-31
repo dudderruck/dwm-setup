@@ -94,6 +94,15 @@ Everything below happens inside `~/dwm-setup`.
 
 ## 3. Create the per-machine config (before installing)
 
+Shortest route: a script that detects the machine and asks about the rest.
+
+```sh
+cd ~/dwm-setup
+bash dwmscripts/setup-host.sh
+```
+
+What it asks, and what it writes, is in step 3b. Doing it by hand instead:
+
 ```sh
 cd ~/dwm-setup
 cp config/hosts/VOORBEELD "config/hosts/$(hostname)"
@@ -199,6 +208,45 @@ empty the temperature block, it quietly shows another sensor (see the table
 above); a machine with no usable sensor at all prints nothing. The battery block
 needs nothing here at all, it works on any laptop as soon as it is listed in
 `blocks.h` (step 7b).
+
+## 3b. `dwmscripts/setup-host.sh` — detection plus questions
+
+This script writes the two files that decide what the bar shows and what it
+measures, so it is the "fill everything in for me" route:
+
+```sh
+cd ~/dwm-setup
+bash dwmscripts/setup-host.sh          # asks, then writes
+bash dwmscripts/setup-host.sh --yes    # accepts every detection, no questions
+```
+
+First it prints what it found — the chips `sensors` reports, whether a `BAT*`
+exists, the `en*`/`wl*` interfaces, and `nproc` — and then asks one question per
+value, always showing the detection as the default, so Enter is usually right:
+
+| Question | Default comes from |
+|---|---|
+| temperature sensor | the chip whose output contains `Package id`, `Tctl` or `Tccd1`, not simply the first chip (`acpitz` is a motherboard zone and would otherwise win) |
+| ethernet / wifi interface | the first `en*` / `wl*` in `/sys/class/net`; an empty answer disables that kind |
+| braille load threshold | 25, or 15 when there are 8 threads or fewer (one braille cell holds 8 dots) |
+| two weather locations | `Burum` and empty; an empty name drops that block |
+| battery, network blocks | not asked at all when no battery or no interface was found |
+| one `y/N` per bar item | every block in `dwmblocks/blocks.def.h` is offered once |
+
+What it writes:
+
+- `config/hosts/<hostname>` — `TEMP_SENSOR`, `WEATHER_LOC1/2`, `NET_ETH`,
+  `NET_WLAN`, `CPU_THRESHOLD`, with the detected thread count as a comment.
+- `dwmblocks/blocks.h` — only the blocks you said yes to. The lines are copied
+  **verbatim** from `blocks.def.h`, so icon, interval and signal number cannot
+  drift away from the reference file; if a key is missing there the script says
+  so instead of inventing a line.
+
+Both files are copied to `<name>.bak` first, and the script installs nothing:
+after it, the normal steps still apply (`sudo cp -r config /opt/dwmblocks/config`
+in step 7, `make && sudo make install` for dwmblocks in step 7b). .bak` files are gitignored. Run it with
+`bash`, not `sh`: it uses `local` in functions and a `case` loop for the yes/no
+answers.
 
 ## 4. Font for the bar icons
 
@@ -308,6 +356,10 @@ copy a line and edit it:
 ```sh
 ${EDITOR:-nano} ~/dwm-setup/dwmblocks/blocks.h
 ```
+
+Step 3b can also write this file: `bash dwmscripts/setup-host.sh` asks one `y/N`
+question per block and rebuilds `blocks.h` from the lines you kept. The order is
+always the order in `blocks.def.h`; to reorder blocks, edit the file by hand.
 
 Then the three steps that always belong together:
 

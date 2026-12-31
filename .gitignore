@@ -4,3 +4,6 @@ dmenu/dmenu
 dmenu/stest
 dwmblocks/dwmblocks
 cpubarscache
+
+# Backups written by dwmscripts/setup-host.sh
+*.bak
