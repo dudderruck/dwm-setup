@@ -37,7 +37,8 @@ CC0.
 - `MOD+Shift+Return` — alacritty (terminal)
 - Brightness (laptop) — the F2/F3 legends, through `brightnessctl` with an
   `xbacklight` fallback. Whether those keys send anything without Fn depends on
-  the Fn Lock (Fn+Esc); `INSTALL.md` step 8b has the `xev`/`evtest` route.
+  the Fn Lock (Fn+Esc); `INSTALL.md` step 8b has the `xev`/`evtest` route, and
+  step 8c lists all laptop steps in one ordered run.
 - Volume — `MOD+Alt+↑` / `↓` / `m` (pactl). There is no OSD popup: the volume
   sits permanently at the right of the bar (`sb-volume`), and the keys nudge
   dwmblocks with `pkill -RTMIN+10 dwmblocks` so it updates instantly. The blue

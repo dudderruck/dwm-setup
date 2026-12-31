@@ -401,7 +401,8 @@ again or begin a new session.
 ## 8b. Laptop only: tap-to-click and the top-row keys
 
 Neither of these is a dwm setting. The touchpad belongs to the X input driver,
-the top-row keys to the firmware plus a keybinding.
+the top-row keys to the firmware plus a keybinding. Step 8c collects everything
+a laptop needs in one ordered list, including these two.
 
 **The per-machine file.** The repo ships a filled-in example for this laptop as
 `config/hosts/elitebook`. Rename it to what `hostname` prints (that is the only
@@ -472,6 +473,68 @@ xev | grep -A1 KeyPress     # press the key in the xev window
   `evtest` but not in `xev` means X is not mapping it; no event in `evtest`
   either means the ACPI/firmware side, which is a kernel question and not
   something dwm can fix.
+
+## 8c. Laptop only: the steps in one run, in order
+
+Steps 0–9 are machine-independent and proven on a desktop. On a laptop these
+five extra things come on top, and the order matters because later checks depend
+on earlier ones. For the HP EliteBook x360 1040 G8 they are:
+
+1. **Packages** (step 1, laptop additions):
+
+   ```sh
+   sudo pacman -S --needed brightnessctl iw
+   ```
+
+   `iw` lets `sb-net` read the wifi SSID; without it it falls back to `nmcli`.
+   `brightnessctl` is for the top-row keys.
+
+2. **The per-machine file** — let the script detect the laptop instead of
+   renaming the shipped example:
+
+   ```sh
+   cd ~/dwm-setup
+   bash dwmscripts/setup-host.sh
+   sudo cp -r ~/dwm-setup/config /opt/dwmblocks/config
+   ```
+
+   It finds `coretemp-isa-0000` for the temperature (it prefers the chip with
+   `Package id`/`Tctl`/`Tccd1`, so it does not pick `acpitz`, which is a
+   motherboard zone on this machine), leaves ethernet off because this model has
+   no connector, takes `wlan0` for wifi, and defaults the braille threshold to 15
+   because 8 threads fit one braille cell. It then asks one `y/N` per bar item:
+   answer `y` to battery and network, and think twice about the second weather
+   location on a 1920-wide panel.
+
+3. **Build dwmblocks from this repo** (step 7/7b). Do not build from a copy in
+   `~`; that is where the `termhandler` error comes from (step 13):
+
+   ```sh
+   cd ~/dwm-setup/dwmblocks
+   make clean && make
+   sudo make install
+   ```
+
+   Then check the two blocks that are new on a laptop, from a terminal:
+
+   ```sh
+   sh /opt/dwmblocks/sb-battery     # e.g. 󰁹88%, empty means no BAT* found
+   sh /opt/dwmblocks/sb-net         # e.g. 󰖩 <ssid>, 󰈀 if a dock is plugged in
+   ```
+
+4. **Touchpad** (step 8b): copy `xorg/40-touchpad.conf` into `/etc/X11/xorg.conf.d/`
+   and restart X. This must happen before judging the bar, because a missing
+   touchpad is a kernel/driver problem while tapping is only an X setting.
+
+5. **Top-row keys** (step 8b): `xev | grep -A1 KeyPress` first. If a keysym
+   appears, the new bindings in `dwm/config.h` need a dwm rebuild; if nothing
+   appears, try Fn Lock (Fn+Esc) before touching kernel boot parameters.
+
+After those five: `startx`, and the bar should show battery, network, the single
+weather location, and one braille cell for the CPU. If the braille cell stays
+empty under load, lower `CPU_THRESHOLD` in `config/hosts/<hostname>` and copy the
+config to `/opt/dwmblocks/config` again — that file is read by the script from
+`/opt`, not from the repo.
 
 ## 9. First start
 
