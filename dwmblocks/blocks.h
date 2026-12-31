@@ -17,10 +17,8 @@
 // A block with nothing to say prints nothing (no battery on a desktop, empty
 // WEATHER_LOC2) and leaves only the " | " separator.
 static const Block blocks[] = {
-	/*Icon*/	/*Command*/		/*Update Interval*/	/*Update Signal*/
 	{"󰔏 ", "/opt/dwmblocks/sb-temp", 30, 0},              // CPU temperature (sensor: config/hosts/<hostname>)
 	{"󰻠 ", "/opt/dwmblocks/sb-cpubars", 5, 0},            // braille load bars, one per core
-	{"", "/opt/dwmblocks/sb-battery", 60, 0},             // laptop: icon + percentage; empty on a desktop
 	{"", "/opt/dwmblocks/sb-net", 30, 0},                 // wired, else wifi + SSID, else the "down" glyph
 	{"󰿠 ", "/opt/dwmblocks/sb-disk-root", 360, 0},        // "/" usage, always in terabytes
 	{"󰠦 ", "/opt/dwmblocks/sb-disk", 360, 0},             // "/home" usage, always in terabytes

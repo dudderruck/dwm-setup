@@ -627,6 +627,16 @@ fc-match "Material Design Icons"           # must be material-design-icons-exten
   10 pt gives unreadable dots. Compare sizes with
   `~/dwm-setup/fonts/braille-maten.py` (which writes `fonts/braille-maten.png`)
   without restarting X.
+- **`termhandler` on GCC 14 and newer**: building a stock copy of dwmblocks
+  stops with `error: passing argument 2 of 'signal' from incompatible pointer
+  type` at `signal(SIGTERM, termhandler)`. Upstream declares the handler as
+  `void termhandler()`, and newer GCC made that an error instead of a warning.
+  The `dwmblocks/dwmblocks.c` in this repo already reads
+  `void termhandler(int signum)` (prototype and definition), so build from
+  `~/dwm-setup/dwmblocks`, not from a downloaded copy in `~`. On a copy you
+  want to keep: add `int signum` to both places, or build with
+  `make CFLAGS="-pedantic -Wall -Wno-deprecated-declarations -Os -Wno-error=incompatible-pointer-types"`.
+  The leftover `returnStatus defined but not used` warning is upstream noise.
 - **Cache in `~`**: all scripts write to
   `${XDG_CACHE_HOME:-$HOME/.cache}/dwmblocks/`. A relative cache name is wrong,
   because dwmblocks starts blocks with `$HOME` as working directory and then
