@@ -34,7 +34,8 @@ wallpaper=$(cat ~/.config/wallpaper 2>/dev/null)
 # stretched over all 7680 px and a 3840x2160 photo looks blurry/stretched.
 [ -f "$wallpaper" ] && feh --bg-fill "$wallpaper" &
 flameshot &
-pavucontrol &
+# No pavucontrol here: it is an on-demand mixer, started when needed
+# (the volume keys talk to PipeWire through pactl, the bar reads the same).
 
 # Screensaver/DPMS off (desktop; on a laptop you may want to leave this out)
 xset s off

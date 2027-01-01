@@ -404,7 +404,8 @@ chmod +x ~/.xinitrc
 ```
 
 This `xinitrc` only does one-off things (feh for the wallpaper, flameshot,
-pavucontrol, xset) and `exec dwm`. Long-running services — `dunst`, `picom -f`, `redshift`,
+xset) and `exec dwm`; `pavucontrol` is not started by anything, it is an
+on-demand mixer. Long-running services — `dunst`, `picom -f`, `redshift`,
 `dwmblocks` — start through `autostart[]` in `~/dwm-setup/dwm/config.h`. So do
 **not** put them in `~/.xinitrc` as well, or they will run twice.
 
