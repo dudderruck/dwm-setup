@@ -727,6 +727,30 @@ shortcut does nothing at all — no error window, which makes it look like the
 keybinding is broken. Check `which xsecurelock` first, and remember that a
 changed `config.h` needs a rebuild **and** a dwm restart before the keys change.
 
+## 10c. Nightlight: redshift, with the location written down
+
+`dwm/config.h` autostarts `redshift` (line ~470), so the nightlight is already
+part of every session — there is no desktop-environment daemon behind it. What
+the repo adds is `redshift/redshift.conf`, which belongs in `~/.config/`:
+
+```sh
+cp ~/dwm-setup/redshift/redshift.conf ~/.config/redshift.conf
+pkill -x redshift; sleep 1; redshift &      # dwm restarts it at the next login
+redshift -p 2>/dev/null | head -4           # shows the temperature it is at
+```
+
+Without that file redshift asks geoclue2 for the location, and on the laptop
+the answer never arrives (`Unable to obtain GeoClue client path: Timeout was
+reached` followed by `Unable to get location from provider.`), after which
+redshift exits — that machine simply had no nightlight while the other two did.
+A fixed latitude/longitude in the config skips the question; all three machines
+are in the same house, so the same file is correct everywhere.
+
+The key names matter: in redshift 1.12 they are `temp-day` and `temp-night` (a
+bare `temp` prints `Unknown configuration setting \`temp\'`), and the location
+comes from `location-provider=manual` plus a `[manual]` section with `lat` and
+`lon` — not from `location-method` and not from a `[location]` section.
+
 ## 11. Updating after a change
 
 ```sh
