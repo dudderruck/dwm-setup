@@ -420,6 +420,40 @@ it again by hand from a terminal inside the session (as above), or log out
 > stock three-block list (memory, updates, date) after a fresh clone, you are
 > building from an old checkout.
 
+### `sb-net`: one glyph per connection
+
+The network block prints **one indicator per connection the machine actually
+has**, so its width stays small everywhere:
+
+```
+󰈀 1G       wired, link speed from /sys/class/net/<eth>/speed
+󰢿         mobile broadband, up and registered (wwan0, wwp…, ppp…)
+󰖩         wifi associated — no name, that is the point
+󰖪         nothing connected
+```
+
+The desktop shows `󰈀 1G`, the steam-machine the same, the laptop `󰖩` (its
+`wwan0` exists but is down, so nothing extra appears). An interface kind that
+does not exist on a machine prints nothing at all, which is why the same script
+fits all three.
+
+The wifi **name** is off by default: SSIDs such as `Burum Internationaal` take
+about 20 characters of the bar at every 30-second refresh. To have it back:
+
+```sh
+# in config/hosts/<node>, then copy config to /opt/dwmblocks/config again
+NET_KEEP_SSID="1"
+```
+
+To force an interface name instead of letting the script guess it (a modem that
+comes up as something unusual, or a second card):
+
+```sh
+NET_ETH="eno1"
+NET_WWAN="wwan0"
+NET_WWAN=""       # set-but-empty: no mobile indicator on this machine
+```
+
 ## 8. `~/.xinitrc`
 
 ```sh
@@ -580,7 +614,7 @@ on earlier ones. For the HP EliteBook x360 1040 G8 they are:
 
    ```sh
    sh /opt/dwmblocks/sb-battery     # e.g. 󰁹88%, empty means no BAT* found
-   sh /opt/dwmblocks/sb-net         # e.g. 󰖩 <ssid>, 󰈀 if a dock is plugged in
+   sh /opt/dwmblocks/sb-net         # e.g. 󰈀 1G 󰢿 󰖩 — one glyph per link
    ```
 
 4. **Touchpad** (step 8b): copy `xorg/40-touchpad.conf` into `/etc/X11/xorg.conf.d/`

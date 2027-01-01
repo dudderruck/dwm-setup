@@ -16,7 +16,12 @@ SHOWER_LON="4.36"
 
 # Deliberately NOT set here, so sb-net detects the interfaces from
 # /sys/class/net on every machine:
-#   NET_ETH / NET_WLAN   interface name; set-but-empty ("") disables that kind
-#                        (a laptop without an ethernet port: NET_ETH="")
+#   NET_ETH / NET_WLAN / NET_WWAN
+#                        interface name; set-but-empty ("") disables that kind
+#                        (a laptop without an ethernet port: NET_ETH="").
+#                        NET_WWAN covers mobile broadband: wwan0, wwp…, ppp….
+#   NET_KEEP_SSID        1 = print the wifi network name after 󰖩, 0 (default) =
+#                        only the glyph. A name like "Burum Internationaal"
+#                        costs about 20 characters of bar at every refresh.
 #   CPU_THRESHOLD        braille load block: percent a core must reach to light
 #                        a dot (default 25; a laptop with few threads needs less)

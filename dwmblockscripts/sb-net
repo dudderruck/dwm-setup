@@ -1,60 +1,85 @@
 #!/bin/sh
-# Network block: wired first, then wifi, then "down".
+# Network block: one compact indicator per connection this machine can have.
 #
-#   󰈀 2.5G      a cable with carrier on NET_ETH (speed from /sys, if known)
-#   󰖩 Thuis     wifi: icon + SSID (signal dBm is optional, see NET_SHOW_SIGNAL)
-#   󰖪           no cable and no wifi connection
+#   󰈀 2.5G   wired: cable with carrier on NET_ETH, link speed from /sys
+#   󰢿        mobile broadband (wwan0 and friends), registered and up
+#   󰖩        wifi associated  (SSID only when NET_KEEP_SSID=1)
+#   󰖪        nothing is connected
 #
-# Interfaces are detected from /sys/class/net; override them in
-# config/common.sh or config/hosts/<hostname> with NET_ETH / NET_WLAN (an empty
-# value disables that kind, handy on a laptop without an ethernet port).
-# With no cable and no wifi connection the block shows the "down" glyph; when
-# the machine has no ethernet port and no wifi at all it prints nothing, so the
-# block drops away instead of showing an error.
+# Each kind is printed only when the machine actually has that interface, so a
+# desktop shows one glyph, the laptop shows wifi plus mobile, and the
+# steam-machine shows just the cable. That keeps the width small on every
+# machine, which is why the SSID is off by default here: names like
+# "Burum Internationaal" cost about 20 characters of the bar.
+#
+# Interfaces come from /sys/class/net; config/common.sh or config/hosts/<node>
+# can override them with NET_ETH / NET_WLAN / NET_WWAN. Set one to an empty
+# string to switch that kind off entirely.
 set -u
 
 for HOSTCONF in "${DWMSETUP_CONF:-}" "$(dirname "$0")/config" "$(dirname "$0")/../config" /opt/dwmblocks/config; do
 	[ -f "$HOSTCONF/host.sh" ] && { . "$HOSTCONF/host.sh"; break; }
 done
 
-# ${VAR+..} distinguishes "set but empty" (= disable this kind) from "unset"
-# (= detect it here), so a host file can switch ethernet off on a laptop.
+# ${VAR+set} tells "set but empty" (= this kind is switched off) apart from
+# "unset" (= detect it below).
 if [ -n "${NET_ETH+set}" ]; then eth="$NET_ETH"; else
 	eth=$(ls /sys/class/net 2>/dev/null | grep -E '^(en|eth)' | grep -vE '^(docker|virbr|br-)' | head -1)
 fi
 if [ -n "${NET_WLAN+set}" ]; then wlan="$NET_WLAN"; else
 	wlan=$(ls /sys/class/net 2>/dev/null | grep -E '^(wl|wlan)' | head -1)
 fi
+# Mobile broadband shows up as wwan0 (ModemManager names it that), plus the
+# older ppp/ttyUSB and wwp<pci> spellings.
+if [ -n "${NET_WWAN+set}" ]; then wwan="$NET_WWAN"; else
+	wwan=$(ls /sys/class/net 2>/dev/null | grep -E '^(wwan|wwp|ppp)' | head -1)
+fi
 
-wired () {
-	[ -n "$eth" ] && [ "$(cat "/sys/class/net/$eth/carrier" 2>/dev/null)" = "1" ]
+# operstate is "up" for a link that carries traffic; carrier is the electrical
+# equivalent and is empty on interfaces without one (a modem with no link).
+link_up () {
+	[ "$(cat "/sys/class/net/$1/operstate" 2>/dev/null)" = up ]
+}
+
+connected_eth () {
+	[ -n "$eth" ] && [ "$(cat "/sys/class/net/$eth/carrier" 2>/dev/null)" = 1 ]
 }
 
 wifi_ssid () {
-	# iw gives the association directly; nmcli works without it.
 	if command -v iw >/dev/null; then
-	# iw indents the SSID line with a tab, so anchor on the label, not on ^SSID:
-	iw dev "$wlan" link 2>/dev/null | sed -n 's/^[[:space:]]*SSID:[[:space:]]*//p' | head -1
+		# iw indents the SSID line with a tab, so anchor on the label, not ^SSID:
+		iw dev "$wlan" link 2>/dev/null | sed -n 's/^[[:space:]]*SSID:[[:space:]]*//p' | head -1
 	elif command -v nmcli >/dev/null; then
 		nmcli -t -f active,ssid dev wifi 2>/dev/null | awk -F: '$1=="yes" {print $2; exit}'
 	fi
 }
 
-if wired; then
-	# /sys reports the link speed in Mbit/s; -1 or 4294967295 means unknown.
+out=""
+
+# Wired first: a cable is the connection that matters, and its speed is the
+# only number worth showing. -1 and 4294967295 mean "unknown" in /sys.
+if connected_eth; then
 	speed=$(cat "/sys/class/net/$eth/speed" 2>/dev/null)
 	case "$speed" in ''|*[!0-9]*) speed="" ;; 4294967295) speed="" ;; *)
 		speed=" $(awk -v m="$speed" 'BEGIN { printf "%gG", m / 1000 }')" ;;
 	esac
-	printf '%s %s%s' '󰈀' "$eth" "$speed"
-	exit 0
+	out="󰈀$speed"
 fi
 
+# Mobile broadband: up and carrying an address means the modem is registered.
+if [ -n "$wwan" ] && link_up "$wwan"; then
+	[ -n "$out" ] && out="$out "
+	out="$out󰢿"
+fi
+
+# Wifi: associated is enough, no need for the network name.
 if [ -n "$wlan" ] && ssid=$(wifi_ssid) && [ -n "$ssid" ]; then
-	# SSIDs get long fast; the bar has a fixed budget per block.
-	[ ${NET_KEEP_SSID:-1} = 1 ] || ssid=""
-	printf '%s %s' '󰖩' "${ssid:0:18}"
-	exit 0
+	[ -n "$out" ] && out="$out "
+	if [ "${NET_KEEP_SSID:-0}" = 1 ]; then
+		out="$out󰖩 ${ssid:0:18}"
+	else
+		out="$out󰖩"
+	fi
 fi
 
-printf '%s' '󰖪'
+printf '%s' "${out:-󰖪}"
