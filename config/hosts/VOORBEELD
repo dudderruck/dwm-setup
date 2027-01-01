@@ -32,3 +32,10 @@ CPU_THRESHOLD="25"
 
 # sb-battery needs nothing here: it finds BAT* in /sys/class/power_supply and
 # prints nothing on a machine without a battery.
+
+# Idle sleep: minutes without keyboard and mouse before this machine suspends
+# (dwmscripts/idle-hint.sh sets the logind idle hint, logind then runs
+# IdleAction=suspend about a minute later; INSTALL.md step 10d). The screen
+# already locked after 15 minutes, so this is time on top of that.
+# 0 or empty = never sleeps by itself.
+IDLE_SUSPEND_MIN="45"

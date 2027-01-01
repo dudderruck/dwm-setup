@@ -7,3 +7,5 @@ cpubarscache
 
 # Backups written by dwmscripts/setup-host.sh
 *.bak
+
+__pycache__/

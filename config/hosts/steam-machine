@@ -10,3 +10,6 @@ NET_ETH="eno1"
 NET_WLAN=""
 
 CPU_THRESHOLD="25"            # 16 threads detected
+
+# Idle sleep (dwmscripts/idle-hint.sh + logind, INSTALL.md step 10d).
+IDLE_SUSPEND_MIN="45"

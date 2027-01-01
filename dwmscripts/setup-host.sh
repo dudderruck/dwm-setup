@@ -101,6 +101,12 @@ thr=$(answer "braille load threshold in percent" "$dflt")
 loc1=$(answer "weather location 1 (empty = no weather block)" "Burum")
 loc2=$(answer "weather location 2 (empty = drop that block)" "")
 
+# ---- 3b. idle sleep ------------------------------------------------------
+# A machine with a battery usually travels in a bag and should not stay awake
+# there; a desktop may keep running. See dwmscripts/idle-hint.sh, step 10d.
+if [ -n "$bat" ]; then dflt=30; else dflt=60; fi
+idlemin=$(answer "suspend after how many idle minutes (0 = never)" "$dflt")
+
 # ---- 4. write config/hosts/<hostname> -----------------------------------
 conf="$REPO/config/hosts/$host"
 [ -f "$conf" ] && cp "$conf" "$conf.bak"
@@ -121,6 +127,8 @@ conf="$REPO/config/hosts/$host"
 	echo "NET_WLAN=\"$wlan\""
 	echo ""
 	echo "CPU_THRESHOLD=\"$thr\"            # $threads threads detected"
+	echo ""
+	echo "IDLE_SUSPEND_MIN=\"$idlemin\"      # 0 = never sleep by itself (step 10d)"
 } > "$conf"
 echo "wrote $conf"
 

@@ -54,7 +54,7 @@ sudo pacman -S --needed base-devel libx11 libxinerama libxft fontconfig \
     dunst picom redshift networkmanager \
     noto-fonts noto-fonts-emoji adwaita-fonts \
     curl jq lm_sensors pacman-contrib upower \
-    pipewire wireplumber nano xsecurelock xss-lock
+    pipewire wireplumber nano xsecurelock xss-lock xprintidle
 # laptop only:
 sudo pacman -S --needed brightnessctl iw
 ```
@@ -86,6 +86,9 @@ Why the less obvious ones:
 - `brightnessctl` (laptop) — writes `/sys/class/backlight`, which is what the
   brightness keys in `dwm/config.h` call. `xbacklight` is only the fallback and
   fails on most laptops.
+- `xprintidle` — prints how long the X server has seen no keyboard and no mouse.
+  `dwmscripts/idle-hint.sh` (step 10d) reads it to tell logind that the session
+  is idle, which is what makes `IdleAction=suspend` fire at all.
 
 ## 2. Fetch the repo into `~`
 
@@ -902,6 +905,121 @@ The key names matter: in redshift 1.12 they are `temp-day` and `temp-night` (a
 bare `temp` prints `Unknown configuration setting \`temp\'`), and the location
 comes from `location-provider=manual` plus a `[manual]` section with `lat` and
 `lon` — not from `location-method` and not from a `[location]` section.
+
+## 10d. The machine falls asleep when nobody is using it
+
+dwm has no power management at all, but systemd does: logind has
+`IdleAction=suspend` with `IdleActionSec=`, and that is the right place for it —
+it suspends through the same path as the laptop lid switch, and `xss-lock`
+listens for the resulting `PrepareForSleep`, so the screen is locked again on
+resume without anything extra. It is also the reason the earlier pieces stay
+intact: no new locker, no new keybinding.
+
+The one thing missing in a dwm session is the trigger. logind counts
+`IdleActionSec` from the moment the *session* says "the user walked away"
+(`IdleHint` on the session object), and that is something a display manager or a
+desktop shell sets. With `startx` and dwm nobody sets it, so it stays `no`
+forever and the timer never starts:
+
+```sh
+loginctl show-session "$XDG_SESSION_ID" -p IdleHint -p IdleSince
+#   IdleHint=no          <- always, on a machine without a desktop environment
+```
+
+`dwmscripts/idle-hint.sh` is the bridge, about twenty lines: every 15 seconds it
+reads the X idle time with `xprintidle` — the same counter the 15-minute lock in
+step 10b uses, so the two never disagree — and once no keyboard and no mouse has
+lasted `IDLE_SUSPEND_MIN` minutes it sets that hint with
+`busctl … SetIdleHint b true`. Suspending itself stays in logind.
+
+Two cases keep the hint off on purpose, because a machine in use must not sleep:
+
+- a focused **fullscreen** window (mpv, a game). `blank-guard.sh` switches DPMS
+  off for that window, and the X idle counter keeps running while DPMS is off,
+  so this script checks the window state itself.
+- an application holding `org.freedesktop.ScreenSaver.Inhibit()` (a browser with
+  a video in a normal window). That never reaches this script:
+  `screensaver-service.py` takes a logind **idle inhibitor** for as long as any
+  ScreenSaver inhibitor is held, and logind skips `IdleAction` while one is
+  held. It is released again with the last inhibitor, and also when the client
+  dies without asking — `Inhibit` is remembered per D-Bus sender, and a sender
+  that is gone from the bus is dropped on the next tick.
+
+### Installing it
+
+```sh
+sudo pacman -S --needed xprintidle
+
+sudo mkdir -p /etc/systemd/logind.conf.d
+sudo cp ~/dwm-setup/systemd/logind-idle-suspend.conf \
+        /etc/systemd/logind.conf.d/60-idle-suspend.conf
+sudo systemctl restart systemd-logind        # does not disturb a running session
+
+# the delay per machine lives in the repo config, not in that file
+grep IDLE_SUSPEND_MIN ~/dwm-setup/config/hosts/$(uname -n)
+```
+
+The drop-in is the same on all three machines and holds `IdleActionSec=1min`:
+that minute is logind's own pause after the session says "idle", **not** the
+setting to change. The number to change is `IDLE_SUSPEND_MIN` in
+`config/hosts/<hostname>` (30 on the laptop, 60 on the desktop, 45 on the
+steam-machine; `0` or empty turns it off for that machine). After step 7 the
+config has to be copied to `/opt/dwmblocks/` again, and `idle-hint.sh` starts
+from `autostart[]` in `dwm/config.h`, so dwm needs `sudo make install` and a
+restart of the session.
+
+| moment | what happens |
+|---|---|
+| 15 min no input | screen blanks, `xsecurelock` asks for the password (step 10b) |
+| `IDLE_SUSPEND_MIN` no input | `idle-hint.sh` sets `IdleHint=yes` |
+| + 1 min | logind suspends; `xss-lock` has locked the screen on the way in |
+
+### Checking it without waiting an hour
+
+```sh
+IDLE_SUSPEND_MIN=1 sh ~/dwm-setup/dwmscripts/idle-hint.sh -t
+loginctl show-session "$XDG_SESSION_ID" -p IdleHint -p IdleSince
+journalctl -b -u systemd-logind | grep -i idle
+```
+
+`-t` does one check and prints what it decided; with a one-minute threshold and
+no keyboard for a minute, `IdleSince` fills in and logind logs the idle action.
+To watch who is holding what at this moment:
+
+```sh
+systemd-inhibit --list
+#   xss-lock   … sleep … Lock screen first      delay
+#   dwm        … idle  … video playing          block   <- only during a video
+```
+
+That last line appears the moment a browser inhibits and disappears with it; it
+is how the video case was verified (a client that was killed without
+`UnInhibit` released it too, within one heartbeat).
+
+The fullscreen exception was verified the same way as in step 10b, with
+`tests/fswin.c`: with that window focused the script printed
+`focused window is fullscreen: hint stays no` and `IdleHint` stayed `no`; after
+the window closed, the same command set it to `yes`.
+
+### Suspend, not hibernate — and why
+
+Suspend keeps RAM powered and wakes in a second or two; on a laptop it costs
+roughly a percent or two of the battery per hour, which is why the laptop's
+value is the lowest of the three. Hibernate writes RAM to disk and needs swap at
+least as large as memory, which this hardware does not have:
+
+```sh
+free -h          # 62 GiB RAM on the desktop
+swapon --show    # 16 GiB /home/swapfile (+ 12 GiB zram, not usable for hibernate)
+```
+
+So `IdleAction=hibernate` would fail there, and nothing in this setup pretends
+otherwise. To make it real on one machine: a swapfile of at least the memory
+size, `resume=` (or `resume_offset=`) on the kernel command line, a test with
+`sudo systemctl hibernate`, and only then that value in the drop-in. On a laptop
+the useful combination is `IdleAction=suspend-then-hibernate`, which suspends
+now and only hibernates if it stays asleep longer than `SleepConfig`'s
+`HibernateDelaySec` — same bridge, one different line in the drop-in.
 
 ## 11. Updating after a change
 

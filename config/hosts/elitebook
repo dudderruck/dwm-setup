@@ -32,3 +32,8 @@ NET_WLAN="wlan0"
 # throttle a few cores at a time, so a lower threshold than the desktop default
 # keeps the cell from staying empty.
 CPU_THRESHOLD="15"
+
+# Idle sleep. Shorter than on the desktops: this is the machine that ends up in
+# a bag, and a laptop that stays awake in a bag gets warm and drains its battery
+# (suspend keeps RAM powered, which costs about 1-2 % per hour).
+IDLE_SUSPEND_MIN="30"

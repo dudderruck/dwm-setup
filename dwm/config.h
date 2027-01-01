@@ -482,6 +482,15 @@ static const char *const autostart[] = {
 	 * the X idle counter, which is what DPMS counts too. Needs python-dbus
 	 * and python-gobject (both in extra). */
 	"/usr/bin/python3", "/home/ruud/dwm-setup/dwmscripts/screensaver-service.py", NULL,
+	/* dwm has no "sleep after a while" at all, and the systemd option that
+	 * does have it (IdleAction=suspend in /etc/systemd/logind.conf.d) never
+	 * fires here: it counts from the moment the session says "the user
+	 * walked away", and only a display manager ever says that. This script
+	 * reads the X idle time (xprintidle) and sets that hint, after
+	 * IDLE_SUSPEND_MIN minutes from config/hosts/<hostname>. logind does
+	 * the suspending itself, and xss-lock locks on the way in, so the
+	 * screen needs a password again on resume. Needs xprintidle (extra). */
+	"/home/ruud/dwm-setup/dwmscripts/idle-hint.sh", NULL,
 	NULL /* terminate */
 };
 #endif // COOL_AUTOSTART_PATCH

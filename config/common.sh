@@ -25,3 +25,12 @@ SHOWER_LON="4.36"
 #                        costs about 20 characters of bar at every refresh.
 #   CPU_THRESHOLD        braille load block: percent a core must reach to light
 #                        a dot (default 25; a laptop with few threads needs less)
+
+# Idle sleep — dwmscripts/idle-hint.sh plus logind (INSTALL.md step 10d).
+IDLE_SUSPEND_MIN="45"
+#                        minutes without keyboard and mouse before this machine
+#                        suspends. Same X idle counter as the 15-minute lock, so
+#                        the screen locks first and the machine sleeps later;
+#                        logind adds about a minute of its own (IdleActionSec in
+#                        /etc/systemd/logind.conf.d/60-idle-suspend.conf).
+#                        0 or empty = never sleeps by itself on this machine.
