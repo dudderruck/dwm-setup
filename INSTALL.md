@@ -54,7 +54,7 @@ sudo pacman -S --needed base-devel libx11 libxinerama libxft fontconfig \
     dunst picom redshift networkmanager \
     noto-fonts noto-fonts-emoji adwaita-fonts \
     curl jq lm_sensors pacman-contrib upower \
-    pipewire wireplumber nano
+    pipewire wireplumber nano xsecurelock xautolock
 # laptop only:
 sudo pacman -S --needed brightnessctl iw
 ```
@@ -78,6 +78,9 @@ Why the less obvious ones:
   (step 4).
 - `iw` (laptop) — `sb-net` reads the wifi SSID and link with it; without `iw` it
   falls back to `nmcli`, which needs NetworkManager.
+- `xsecurelock` + `xautolock` — the idle lock screen of step 10b: a timer and a
+  password prompt. Both are optional; `~/.xinitrc` checks for them and does
+  nothing special when they are missing.
 - `brightnessctl` (laptop) — writes `/sys/class/backlight`, which is what the
   brightness keys in `dwm/config.h` call. `xbacklight` is only the fallback and
   fails on most laptops.
@@ -672,6 +675,41 @@ the screen while keeping its ratio, and on several screens it draws one image
 per screen. Only add `--no-xinerama` when you want a single image stretched
 across all screens at once (that blurs a photo that was made for one screen);
 for a repeated small pattern use `--bg-tile`, for stretching `--bg-scale`.
+
+### 10b. Lock the screen after 15 minutes
+
+Two small packages do this; there is no display manager here, so there is no
+login screen to fall back on:
+
+```sh
+sudo pacman -S --needed xsecurelock xautolock
+```
+
+`~/.xinitrc` in this repo starts the pair when both are present:
+
+```sh
+xset dpms 600 900 900           # panel blanks after 10-15 min, powers off after
+xautolock -time 15 -locker xsecurelock &
+```
+
+`xautolock` is only the timer (`-time` is in minutes), `xsecurelock` is the
+actual lock screen: it blanks the display, grabs keyboard and pointer, and asks
+for the user password. It needs no arguments, and it keeps working without a
+display manager. Test it without waiting fifteen minutes:
+
+```sh
+xsecurelock            # lock right now, unlock with the password
+xautolock -time 0.2 -locker xsecurelock &   # 12 seconds, for a quick check
+```
+
+Two things worth knowing. First, the X screen saver is still off (`xset s off`):
+it is a blanking trick without any authentication, so it would hide the screen
+without protecting it — the lock comes from xsecurelock, DPMS only switches the
+panel off afterwards. Second, this locks on idle only; it does not lock on lid
+close (that would need a suspend hook, see `INSTALL.md` step 8c for the laptop
+tools) but `dwm/config.h` has **MOD+Shift+l** for it
+(`spawn` with `SHCMD("xsecurelock")`), so you can also lock it yourself instead
+of waiting.
 
 ## 11. Updating after a change
 

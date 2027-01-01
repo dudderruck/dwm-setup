@@ -1276,6 +1276,10 @@ static const Key keys[] = {
 	#if SELFRESTART_PATCH
 	{ MODKEY|ShiftMask,             XK_r,          self_restart,           {0} },
 	#endif // SELFRESTART_PATCH
+	/* Lock the screen now. The idle lock (15 minutes) is started from
+	 * ~/.xinitrc with xautolock; this is the manual one. SHCMD so it works
+	 * without an extra Arg array; xsecurelock needs no arguments. */
+	{ MODKEY|ShiftMask,             XK_l,          spawn,                  SHCMD("xsecurelock") },
 	{ MODKEY|ShiftMask,             XK_q,          quit,                   {0} },
 	#if RESTARTSIG_PATCH
 	{ MODKEY|ControlMask|ShiftMask, XK_q,          quit,                   {1} },

@@ -24,7 +24,7 @@ CC0.
 | `dwmblockscripts/` | The scripts dwmblocks calls: active are `sb-temp`, `sb-cpubars`, `sb-battery`, `sb-net`, `sb-disk`, `sb-disk-root`, `pacupdate`, `sb-weather`, `sb-volume`. `sb-clock`, `sb-forecast*` and `buienradar` are kept but not referenced by `blocks.h`. |
 | `config/` | Hardware-agnostic configuration: `common.sh` (defaults) + `hosts/<hostname>` (per machine: sensor, weather locations). Scripts fall away neatly when hardware or tooling is missing. |
 | `dwmscripts/` | Other scripts (`setup-host.sh` detects the machine and writes both config files, `screenshot.sh`, `cheatsheet-wallpaper.sh`). |
-| `xinitrc` | Copy for `~/.xinitrc`: only one-off items (feh for the wallpaper, flameshot, xset) and `exec dwm`. Services (dunst, picom, redshift, dwmblocks) start through `autostart[]` in `dwm/config.h`. |
+| `xinitrc` | Copy for `~/.xinitrc`: only one-off items (feh for the wallpaper, flameshot, the 15-minute idle lock through xautolock + xsecurelock) and `exec dwm`. Services (dunst, picom, redshift, dwmblocks) start through `autostart[]` in `dwm/config.h`. |
 | `xorg/` | `40-touchpad.conf`: tap-to-click, right button in the pad corner (areas) and classical scrolling for laptops, copied to `/etc/X11/xorg.conf.d/` (see `INSTALL.md` step 8b). `Xresources`: Xft settings for a machine whose display reports a wrong dpi, which makes every font tiny (step 4c). |
 | `docs/` | Screenshots used by this README. |
 | `fonts/` | `material-design-icons-extended.ttf` (needed for the bar icons) and `braille-maten.py`/`.png`, the measurement sheet used to pick the braille font size. |

@@ -37,10 +37,25 @@ flameshot &
 # No pavucontrol here: it is an on-demand mixer, started when needed
 # (the volume keys talk to PipeWire through pactl, the bar reads the same).
 
-# Screensaver/DPMS off (desktop; on a laptop you may want to leave this out)
-xset s off
-xset s noblank
-xset -dpms
+# Screen lock after 15 minutes of idle. Needs two packages (INSTALL.md step 12):
+# pacman -S xsecurelock xautolock
+#
+# xautolock is the timer, xsecurelock is the login screen it starts: you get a
+# blank screen that asks for the user password, and it grabs the keyboard so a
+# stray keystroke does not count as activity. DPMS switches the panel off a few
+# seconds later, which is what saves the panel. The "s off" line is still there
+# because the X screensaver itself is not wanted, it is only a blanking trick
+# without authentication.
+if command -v xautolock >/dev/null 2>&1 && command -v xsecurelock >/dev/null 2>&1; then
+	xset s off
+	xset dpms 600 900 900           # blank 15 min, power off just after
+	xautolock -time 15 -locker xsecurelock &
+else
+	# Nothing installed yet: do not leave the screensaver in a half state.
+	xset s off
+	xset s noblank
+	xset -dpms
+fi
 
 # Secret service (org.freedesktop.secrets), needed by the Nextcloud client
 # among others: without a keyring Nextcloud cannot request its webflow token
