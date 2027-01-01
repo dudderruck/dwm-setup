@@ -822,6 +822,59 @@ Do not copy the other lines from the desktop fstab to another machine: the CIFS
 lines there point at a credentials file in `/root`, and `LABEL=NASBACKUP` refers
 to a disk that only exists in that machine.
 
+## 12c. Optional: shell and pacman cosmetics (not part of dwm)
+
+Nothing here is needed for the bar or the keys, it is the same shell setup on
+all three machines so an ssh session feels the same everywhere.
+
+**Pacman progress bar (Pac-Man eating the dots).** This is built into pacman,
+one line in `/etc/pacman.conf`, in the `[options]` section:
+
+```sh
+sudo cp /etc/pacman.conf /etc/pacman.conf.bak.$(date +%F)
+sudo sed -i '/^\[options\]/a ILoveCandy' /etc/pacman.conf
+grep -n "ILoveCandy" /etc/pacman.conf      # one bare line, no "= yes"
+sudo pacman -Sy                            # test
+```
+
+Two mistakes that are easy to make here, both seen for real. `ILoveCandy` is a
+flag **without a value**: `ILoveCandy = yes` produces
+`warning: ... directive 'ILoveCandy' in section 'options' not recognized` and
+no candy (the option is still supported in pacman 7, its internal name is
+`chomp`, visible with `strings /usr/bin/pacman | grep -i candy`). And it has to
+be inserted in `[options]`, not appended to the file: at the end it lands in the
+last repository section and pacman stops working, which is why there is a
+backup first.
+
+**zsh with oh-my-zsh.** Installed by git clone, not by a package (on this
+network that is how the desktop has it too). `yay`/`paru` are not required, and
+the popular `piquie` progress bar is not needed either; it is not in the Arch
+repositories anyway, only in the AUR.
+
+```sh
+sudo pacman -S --needed zsh git
+sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
+git clone https://github.com/zsh-users/zsh-autosuggestions ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-autosuggestions
+git clone https://github.com/zsh-users/zsh-syntax-highlighting ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting
+sed -i 's/^ZSH_THEME=.*/ZSH_THEME="avit"/; s/^plugins=.*/plugins=(git archlinux zsh-syntax-highlighting zsh-autosuggestions)/' ~/.zshrc
+chsh -s /usr/bin/zsh
+```
+
+`--unattended` keeps the installer from asking questions and from changing the
+login shell; the last line does that on purpose, and it only works because the
+`zsh` package writes itself into `/etc/shells`. Test without switching with
+`zsh` in a running session; undo with `chsh -s /usr/bin/bash`,
+`rm -rf ~/.oh-my-zsh ~/.zshrc`.
+
+Do not copy `~/.zshrc` between machines. It carries machine-specific exports
+(`OPENSCADPATH`, an LM Studio `PATH` entry, a docker alias for the agent) that
+are wrong or harmless-but-useless elsewhere; the theme and the plugin list above
+are the part that is worth repeating.
+
+The other things that were looked for and are **not in the repositories** (AUR
+only, so `pacman -S` ends in `target not found`): `xautolock` (see step 10b),
+`piquie`, `xidlehook`.
+
 ## 13. Pitfalls that are already solved here (no need to rediscover them)
 
 - **Braille font**: `fonts[]` in `~/dwm-setup/dwm/config.h` has `Adwaita Mono`
