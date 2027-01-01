@@ -46,7 +46,11 @@ yes_or_no () {
 	done
 }
 
-host=$(hostname)
+# "hostname" comes from inetutils, which a minimal install does not always have;
+# uname -n gives the same nodename and is always there.
+host=$(hostname 2>/dev/null || true)
+[ -n "$host" ] || host=$(uname -n)
+case "$host" in ''|*[!A-Za-z0-9._-]*) host="unknown-host" ;; esac
 echo "== $host =="
 
 # ---- 1. temperature sensor ----------------------------------------------
