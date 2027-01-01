@@ -475,6 +475,13 @@ static const char *const autostart[] = {
 	 * prompt. See dwmscripts/blank-guard.sh. Path is absolute because
 	 * autostart[] execs directly, without a shell, so "~" is not expanded. */
 	"/home/ruud/dwm-setup/dwmscripts/blank-guard.sh", NULL,
+	/* Second half of the same story: browsers do not touch X, they ask the
+	 * session bus for org.freedesktop.ScreenSaver and call Inhibit(). In a
+	 * bare dwm session nobody owns that name, so that request disappears.
+	 * This registers the name again; while an inhibitor is held it resets
+	 * the X idle counter, which is what DPMS counts too. Needs python-dbus
+	 * and python-gobject (both in extra). */
+	"/usr/bin/python3", "/home/ruud/dwm-setup/dwmscripts/screensaver-service.py", NULL,
 	NULL /* terminate */
 };
 #endif // COOL_AUTOSTART_PATCH

@@ -825,6 +825,39 @@ cc -o /tmp/fswin tests/fswin.c -lX11 && /tmp/fswin 8 &
 sh ~/dwm-setup/dwmscripts/blank-guard.sh -t
 ```
 
+### The same hole from the other side: `screensaver-service.py`
+
+The guard above reacts to "a window is fullscreen". The cleaner version answers
+the question the browser is actually asking: `dwmscripts/screensaver-service.py`
+**owns** `org.freedesktop.ScreenSaver` on the session bus, implements
+`Inhibit`/`UnInhibit` (plus the read-only methods a client asks for first), and
+while at least one inhibitor is held it runs `xset s reset` every 10 seconds.
+DPMS hangs off the same idle counter, so the panel stays lit; when the last
+inhibitor goes away the 15-minute timer simply starts counting again. It stops
+itself if something else already owns the name, so it cannot fight a desktop
+environment.
+
+Needs `python-dbus` and `python-gobject` (both in `extra`; python-dbus cannot
+export objects on its own loop, hence the GLib one). It autostarts next to the
+guard in `dwm/config.h`. Watch what an application really sends:
+
+```sh
+dbus-monitor --session "type=method_call,interface=org.freedesktop.ScreenSaver"
+```
+
+Verified on the laptop with a hand-made inhibitor and an X idle probe
+(`XScreenSaverQueryInfo`):
+
+```
+met inhibitor, heartbeat 3s:   idle=1308 ms   til_or_since=898692 ms
+                               idle=310 ms    til_or_since=899690 ms
+zonder (handmatig xset q):     idle loopt op tot 900000 ms en het paneel dooft
+```
+
+Keeping both is deliberate: `Inhibit` only arrives from applications that ask
+(the browsers do, many small players do not), while the fullscreen check catches
+every window regardless. Neither one touches MOD+Shift+l.
+
 ## 10c. Nightlight: redshift, with the location written down
 
 `dwm/config.h` autostarts `redshift` (line ~470), so the nightlight is already
