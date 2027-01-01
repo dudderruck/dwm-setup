@@ -1,0 +1,12 @@
+# hosts/steam-machine — written by dwmscripts/setup-host.sh on 2027-01-01.
+# Safe to edit by hand; config/common.sh holds everything not set here.
+
+TEMP_SENSOR="k10temp-pci-00c3"
+
+WEATHER_LOC1="Burum"
+WEATHER_LOC2=""
+
+NET_ETH="eno1"
+NET_WLAN=""
+
+CPU_THRESHOLD="25"            # 16 threads detected

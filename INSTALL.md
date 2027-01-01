@@ -286,6 +286,26 @@ point higher on the braille font clips its top and bottom on both machines —
 on this desktop that was the 33 px bar with a 32 px cell. To see the sizes side
 by side visually instead of as numbers, run `fonts/braille-maten.py`.
 
+### 4c. Everything is tiny on this machine: Xft.dpi (steam-machine: 96)
+
+The font sizes in `config.h` are points, and points are converted to pixels with
+the dpi the X server computes from the modeline and the physical size the display
+reports. That goes wrong on panels with an unreliable EDID: the steam-machine
+claims 1920x1080 over 1250x686 mm, which is 39 dpi, so `monospace:size=12` is
+9 px tall and the whole bar is 11 px. Measured there with `fonts/font-metrics.c`:
+
+```
+monospace:size=12      height 9   (39 dpi)      height 22  (96 dpi, after the fix)
+```
+
+The fix is one line in `~/.Xresources`, not a bigger font in `config.h` (that
+file is shared with the desktop and the laptop, and doubling it there would make
+those bars absurd). Copy `xorg/Xresources` to `~/.Xresources`, keep `Xft.dpi`
+between 96 and 144 for a panel you sit a metre away from, and restart X — the
+`~/.xinitrc` in this repo merges that file when it exists. Two gotchas: comments
+in that file must start with `!` (xrdb runs it through cpp), and dwm reads the
+resources when it starts, so restarting only `dwmblocks` is not enough.
+
 ## 5. Build and install dmenu
 
 ```sh
@@ -420,13 +440,19 @@ the top-row keys to the firmware plus a keybinding. Step 8c collects everything
 a laptop needs in one ordered list, including these two.
 
 **The per-machine file.** The repo ships a filled-in example for this laptop as
-`config/hosts/elitebook`. Rename it to what `hostname` prints (that is the only
-name `config/host.sh` looks for):
+`config/hosts/elitebook`. Rename it to what `uname -n` prints (that is the only
+name `config/host.sh` looks for). `dwmscripts/setup-host.sh` from step 3b writes
+that file under the right name itself, which is the easier route; the manual
+version is:
 
 ```sh
 cd ~/dwm-setup/config/hosts
-mv elitebook "$(hostname)"
+mv elitebook "$(uname -n)"
 ```
+
+`uname -n` and not `hostname`: the latter is an inetutils binary and a minimal
+install does not always have it (the steam-machine has no `hostname`, which made
+this script write to a directory name once).
 
 What is already set there, and why:
 

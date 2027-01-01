@@ -1,0 +1,25 @@
+! ~/.Xresources — copy this to a machine where everything renders too small or
+! too large, then let ~/.xinitrc merge it (it already does when the file
+! exists) and restart X.
+!
+! Why this file and not a bigger font size in dwm/config.h: config.h is the
+! same for every machine in this repo, but the pixel size of "size=12" is not.
+! Xft multiplies points by the dpi the X server computes from the mode and the
+! physical size the display reports. A 55"-class panel that claims
+! 1920x1080 over 1250x686 mm gives 39 dpi, and 12 pt becomes 9 px: a 10 px bar
+! with unreadable text. Check what a machine thinks:
+!
+!   xdpyinfo | grep -E "dimensions:|resolution:"
+!   DISPLAY=:0 /tmp/fm "monospace:size=12"        # see fonts/font-metrics.c
+!
+! With Xft.dpi set, the bar, dmenu and every other Xft client scale the same
+! way, and the braille font still fits (it only has to fit in the bar height
+! that fonts[0] produces, see step 4b).
+!
+! Comments in this file start with "!", not "#": xrdb runs the file through the
+! C preprocessor and "#" lines are errors.
+
+Xft.dpi: 96
+Xft.antialias: 1
+Xft.hinting: 1
+Xft.hintstyle: hintslight
