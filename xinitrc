@@ -37,19 +37,24 @@ flameshot &
 # No pavucontrol here: it is an on-demand mixer, started when needed
 # (the volume keys talk to PipeWire through pactl, the bar reads the same).
 
-# Screen lock after 15 minutes of idle. Needs two packages (INSTALL.md step 12):
-# pacman -S xsecurelock xautolock
+# Screen lock after 15 minutes of idle. Needs two packages (INSTALL.md step 10b):
+# pacman -S xsecurelock xss-lock
 #
-# xautolock is the timer, xsecurelock is the login screen it starts: you get a
-# blank screen that asks for the user password, and it grabs the keyboard so a
-# stray keystroke does not count as activity. DPMS switches the panel off a few
-# seconds later, which is what saves the panel. The "s off" line is still there
-# because the X screensaver itself is not wanted, it is only a blanking trick
-# without authentication.
-if command -v xautolock >/dev/null 2>&1 && command -v xsecurelock >/dev/null 2>&1; then
-	xset s off
-	xset dpms 600 900 900           # blank 15 min, power off just after
-	xautolock -time 15 -locker xsecurelock &
+# xsecurelock is the login screen: a blank screen that asks for the user
+# password and grabs the keyboard, no display manager required. xss-lock is the
+# listener that starts it: it watches the X screen saver and DPMS events (and
+# logind suspend) and runs what comes after "--". The timer itself is the X
+# screen saver, set here with "xset s 900", which is why "s on" appears instead
+# of the old "s off".
+#
+# Not xautolock: that one is not in the Arch repositories at all, only in the
+# AUR (pacman says "target not found"). xss-lock is in extra and does the same
+# job here.
+if command -v xss-lock >/dev/null 2>&1 && command -v xsecurelock >/dev/null 2>&1; then
+	xset s on
+	xset s 900 900                 # screen saver fires after 15 min idle
+	xset dpms 900 900 900          # panel blanks/powers off at the same time
+	xss-lock -- xsecurelock &
 else
 	# Nothing installed yet: do not leave the screensaver in a half state.
 	xset s off

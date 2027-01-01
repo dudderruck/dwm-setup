@@ -54,7 +54,7 @@ sudo pacman -S --needed base-devel libx11 libxinerama libxft fontconfig \
     dunst picom redshift networkmanager \
     noto-fonts noto-fonts-emoji adwaita-fonts \
     curl jq lm_sensors pacman-contrib upower \
-    pipewire wireplumber nano xsecurelock xautolock
+    pipewire wireplumber nano xsecurelock xss-lock
 # laptop only:
 sudo pacman -S --needed brightnessctl iw
 ```
@@ -78,9 +78,11 @@ Why the less obvious ones:
   (step 4).
 - `iw` (laptop) — `sb-net` reads the wifi SSID and link with it; without `iw` it
   falls back to `nmcli`, which needs NetworkManager.
-- `xsecurelock` + `xautolock` — the idle lock screen of step 10b: a timer and a
-  password prompt. Both are optional; `~/.xinitrc` checks for them and does
-  nothing special when they are missing.
+- `xsecurelock` + `xss-lock` — the idle lock screen of step 10b: the locker and
+  the thing that starts it. Both are optional; `~/.xinitrc` checks for them and
+  does nothing special when they are missing. Not `xautolock`: that package is
+  not in the Arch repositories (AUR only), `pacman -S xautolock` fails with
+  `target not found`.
 - `brightnessctl` (laptop) — writes `/sys/class/backlight`, which is what the
   brightness keys in `dwm/config.h` call. `xbacklight` is only the fallback and
   fails on most laptops.
@@ -682,34 +684,48 @@ Two small packages do this; there is no display manager here, so there is no
 login screen to fall back on:
 
 ```sh
-sudo pacman -S --needed xsecurelock xautolock
+sudo pacman -S --needed xsecurelock xss-lock
 ```
 
-`~/.xinitrc` in this repo starts the pair when both are present:
+`xsecurelock` is the actual lock screen: it blanks the display, grabs keyboard
+and pointer, and asks for the user password. It needs no arguments and no
+display manager. `xss-lock` is the listener that starts it: it reacts to the X
+screen saver and DPMS events (and to logind suspend, which is a bonus on the
+laptop). The timer is the X screen saver itself, so `~/.xinitrc` in this repo
+starts the pair like this when both are installed:
 
 ```sh
-xset dpms 600 900 900           # panel blanks after 10-15 min, powers off after
-xautolock -time 15 -locker xsecurelock &
+xset s on
+xset s 900 900                 # screen saver fires after 15 min idle
+xset dpms 900 900 900          # panel blanks/powers off at the same time
+xss-lock -- xsecurelock &
 ```
 
-`xautolock` is only the timer (`-time` is in minutes), `xsecurelock` is the
-actual lock screen: it blanks the display, grabs keyboard and pointer, and asks
-for the user password. It needs no arguments, and it keeps working without a
-display manager. Test it without waiting fifteen minutes:
+To try it without waiting fifteen minutes, either lock directly:
 
 ```sh
-xsecurelock            # lock right now, unlock with the password
-xautolock -time 0.2 -locker xsecurelock &   # 12 seconds, for a quick check
+xsecurelock                    # or MOD+Shift+l in dwm
 ```
 
-Two things worth knowing. First, the X screen saver is still off (`xset s off`):
-it is a blanking trick without any authentication, so it would hide the screen
-without protecting it — the lock comes from xsecurelock, DPMS only switches the
-panel off afterwards. Second, this locks on idle only; it does not lock on lid
-close (that would need a suspend hook, see `INSTALL.md` step 8c for the laptop
-tools) but `dwm/config.h` has **MOD+Shift+l** for it
-(`spawn` with `SHCMD("xsecurelock")`), so you can also lock it yourself instead
-of waiting.
+or lower the timeout for the current session only:
+
+```sh
+xset s 30 30                   # 30 seconds idle, only until the next login
+```
+
+Why not `xautolock`, which most dwm guides use: it is **not in the Arch
+repositories**, only in the AUR, so `pacman -S xautolock` ends in
+`target not found`. `xss-lock` is in `extra`, and it also locks on suspend,
+which `xautolock` does not do on its own.
+
+One thing worth knowing: this is idle-locking, so a laptop that is closed and
+suspended needs the suspend side as well (step 8c covers the laptop tools);
+`xss-lock` already covers that when it is running. For a manual lock there is
+**MOD+Shift+l** in `dwm/config.h` (`spawn` with `SHCMD("xsecurelock")`). Note
+that `spawn` runs through `sh -c`, so when xsecurelock is not installed the
+shortcut does nothing at all — no error window, which makes it look like the
+keybinding is broken. Check `which xsecurelock` first, and remember that a
+changed `config.h` needs a rebuild **and** a dwm restart before the keys change.
 
 ## 11. Updating after a change
 
