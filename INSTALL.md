@@ -858,6 +858,27 @@ Keeping both is deliberate: `Inhibit` only arrives from applications that ask
 (the browsers do, many small players do not), while the fullscreen check catches
 every window regardless. Neither one touches MOD+Shift+l.
 
+#### Why this is hand-written and not a desktop environment's daemon
+
+This is a re-implementation of a piece of a session, not a new idea: the
+interface comes from the [idle inhibition
+spec](https://people.freedesktop.org/~hadess/idle-inhibition-spec/re01.html),
+GNOME runs it in gnome-settings-daemon/gnome-shell and KDE in its own screensaver
+service. There is no session here to do it, so something has to own the name.
+
+The off-the-shelf candidates were looked at and do not fit:
+
+- `light-locker` (`extra`) owns `org.freedesktop.ScreenSaver`, but it delegates
+  the actual lock to LightDM: `light-locker-command -l` switches to the greeter's
+  VT. There is no display manager on these machines - `startx` from a console -
+  so it would inhibit nicely and lock not at all, next to a GTK3 stack.
+- `xfce4-screensaver` and `mate-screensaver` (both `extra`) do work without their
+  desktop, but they take over locking too, which means dropping xss-lock,
+  xsecurelock and MOD+Shift+l in favour of their own locker and keybinding.
+
+With xss-lock and xsecurelock already doing the locking properly, the only thing
+missing is the 140-line owner of one D-Bus name.
+
 ## 10c. Nightlight: redshift, with the location written down
 
 `dwm/config.h` autostarts `redshift` (line ~470), so the nightlight is already
