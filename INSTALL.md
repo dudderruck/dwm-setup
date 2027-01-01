@@ -456,19 +456,20 @@ xinput list                                    # the touchpad must be listed
 xinput list-props <touchpad-id> | grep -i tap   # "Tapping Default:  1" = on
 ```
 
-**Right button on the touchpad.** With `ClickMethod "clickfinger"` (the line in
-that file) the button follows the finger count: one finger left, two fingers
-right, three middle. There is no button area, so pressing the bottom-right
-corner does nothing — that is the setting, not a broken pad. Two-finger tap
-(right click) should work as soon as tapping is on. If the corner is what you
-want, change that line to:
+**Right button on the touchpad.** The file uses `ClickMethod "areas"`: the pad
+gets software button areas, so pressing the bottom-right corner is the right
+button and a two-finger tap anywhere is the right button as well. The other
+value, `"clickfinger"`, derives the button from the finger count (one/two/three)
+and has no areas at all — pressing the corner then does nothing, which looks
+exactly like a broken right button. To switch without editing the file:
 
-```
-    Option "ClickMethod" "areas"
+```sh
+xinput list-props <id> | grep -i "click method"   # note the property number
+xinput set-prop <id> <nr> 0 1                     # clickfinger; 1 0 = areas
 ```
 
-and restart X. `xinput list-props <id> | grep -i "click method"` shows which one
-is actually active.
+`xinput list-props <id> | grep -i "Click Method Enabled"` then shows the pair
+that is live.
 
 If `xinput list` does not show a touchpad at all, the kernel is not seeing the
 device and no X setting will help; on a recent laptop that usually means the
