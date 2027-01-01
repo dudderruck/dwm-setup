@@ -953,11 +953,18 @@ sudo pacman -S --needed xprintidle
 sudo mkdir -p /etc/systemd/logind.conf.d
 sudo cp ~/dwm-setup/systemd/logind-idle-suspend.conf \
         /etc/systemd/logind.conf.d/60-idle-suspend.conf
-sudo systemctl restart systemd-logind        # does not disturb a running session
+# no restart of systemd-logind: reboot instead
 
 # the delay per machine lives in the repo config, not in that file
 grep IDLE_SUSPEND_MIN ~/dwm-setup/config/hosts/$(uname -n)
 ```
+
+Why no `systemctl restart systemd-logind`: on fractal (2027-01-01) restarting
+logind froze the machine hard — three crashes in an hour, each within seconds
+of that command, journal tail lost, no kernel trace, power-cycle required.
+Restarting logind revokes and regains the DRM device access of the running
+X session, and this locally-built nvidia open module does not survive it.
+A reboot loads the drop-in the normal way and costs nothing here.
 
 The drop-in is the same on all three machines and holds `IdleActionSec=1min`:
 that minute is logind's own pause after the session says "idle", **not** the
@@ -982,8 +989,12 @@ loginctl show-session "$XDG_SESSION_ID" -p IdleHint -p IdleSince
 journalctl -b -u systemd-logind | grep -i idle
 ```
 
-`-t` does one check and prints what it decided; with a one-minute threshold and
-no keyboard for a minute, `IdleSince` fills in and logind logs the idle action.
+`-t` does one check and prints what it *would* decide; it never sets the hint
+itself (that test, with `IdleActionSec=1min` live, is what suspended fractal
+mid-typing on 2027-01-01 and looked exactly like a frozen pc). To see the
+real chain without waiting an hour, lower nothing: let the running
+`idle-hint.sh` set the hint at the machine's own threshold and watch
+`loginctl show-session "$XDG_SESSION_ID" -p IdleHint -p IdleSince` fill in.
 To watch who is holding what at this moment:
 
 ```sh
