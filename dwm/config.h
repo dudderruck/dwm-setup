@@ -469,6 +469,12 @@ static const char *const autostart[] = {
 	"picom", "-f", NULL,
 	"redshift", NULL,
 	"dwmblocks", NULL,
+	/* Keeps the panel lit while a window is fullscreen (YouTube, mpv): the
+	 * 15 minute xset/xss-lock timer in ~/.xinitrc counts "no keyboard, no
+	 * mouse", so a long video used to end in a blank screen and a password
+	 * prompt. See dwmscripts/blank-guard.sh. Path is absolute because
+	 * autostart[] execs directly, without a shell, so "~" is not expanded. */
+	"/home/ruud/dwm-setup/dwmscripts/blank-guard.sh", NULL,
 	NULL /* terminate */
 };
 #endif // COOL_AUTOSTART_PATCH

@@ -787,6 +787,44 @@ shortcut does nothing at all — no error window, which makes it look like the
 keybinding is broken. Check `which xsecurelock` first, and remember that a
 changed `config.h` needs a rebuild **and** a dwm restart before the keys change.
 
+### Videos: the guard that keeps the panel lit
+
+Idle means "no keyboard, no mouse", so a 20-minute fullscreen YouTube video also
+counts as idle and ends in a blank panel plus a password prompt. A browser
+cannot prevent that on this session: it asks the session bus for
+`org.freedesktop.ScreenSaver`, and nothing in a dwm session owns that name
+(`dbus-send --session --dest=org.freedesktop.DBus /org/freedesktop/DBus
+org.freedesktop.DBus.ListNames` shows no such entry), so the request goes
+nowhere.
+
+`dwmscripts/blank-guard.sh` closes that hole. Every 5 seconds it reads
+`_NET_ACTIVE_WINDOW` and checks that window's `_NET_WM_STATE` for
+`_NET_WM_STATE_FULLSCREEN` — the property dwm itself writes (`dwm.c:3744`), and
+a browser that goes fullscreen asks dwm for it through a `_NET_WM_STATE` client
+message (`dwm.c:1492`). While such a window is focused it runs
+`xset s off -dpms`; when it is gone the 15-minute timers go back. MOD+Shift+l
+still locks, because that runs xsecurelock directly instead of waiting for the
+timer.
+
+It starts from `autostart[]` in `dwm/config.h`, with an **absolute** path:
+autostart execs without a shell, so `~` is not expanded. Check it by hand from a
+terminal:
+
+```sh
+sh ~/dwm-setup/dwmscripts/blank-guard.sh -t    # one check, says what it found
+xset q | grep -E "timeout:|DPMS is"            # normally 900 / DPMS is Enabled
+```
+
+`tests/fswin.c` in this repo maps a window and sends exactly the client message
+a browser sends; that is how the guard was verified end to end on the laptop.
+With that window up `xset q` reported `timeout: 0` and `DPMS is Disabled`, and
+after it closed `timeout: 900` and `DPMS is Enabled` were back.
+
+```sh
+cc -o /tmp/fswin tests/fswin.c -lX11 && /tmp/fswin 8 &
+sh ~/dwm-setup/dwmscripts/blank-guard.sh -t
+```
+
 ## 10c. Nightlight: redshift, with the location written down
 
 `dwm/config.h` autostarts `redshift` (line ~470), so the nightlight is already
