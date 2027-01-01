@@ -1,0 +1,29 @@
+# ~/.config/alacritty/alacritty.toml — the laptop (archlinux-elite).
+#
+# Alacritty has no per-machine magic: `size` is in points, and points are
+# scaled by the DPI the X server reports, so the same number is a different
+# pixel height on every screen. That is why this file is installed on the
+# laptop only; the desktop (fractal, 162 dpi) and the steam-machine (39 dpi
+# panel with Xft.dpi set to 96) stay on the alacritty default of 12.5.
+#
+# Measured on the laptop itself (`xdpyinfo` there reports 1920x1080 pixels,
+# 96x96 dpi; the numbers are line heights of `monospace` from
+# fonts/font-metrics.c):
+#
+#   size 12.5 (alacritty default)  23 px high   <- how it was
+#   size 10                        18 px
+#   size 9                         16 px        <- what is set below
+#   size 8                         15 px        - small for long reading
+#
+# So 9 is about 30 percent smaller than the default. Change one number and the
+# next alacritty window picks it up: the config is read at startup only, an
+# open window keeps its old size.
+#
+# In alacritty 0.17 `offset` is a key **inside** [font]; a separate [offset]
+# section is accepted by the parser but ignored with
+# "Unused config key: offset".
+
+[font]
+normal = { family = "monospace", style = "Regular" }
+size = 9
+offset = { x = 0, y = 1 }

@@ -631,6 +631,32 @@ empty under load, lower `CPU_THRESHOLD` in `config/hosts/<hostname>` and copy th
 config to `/opt/dwmblocks/config` again — that file is read by the script from
 `/opt`, not from the repo.
 
+### Terminal font size (laptop)
+
+Alacritty takes its font size in points, and points are scaled by the DPI the X
+server reports, so one setting does not fit all three screens. The repo ships
+`alacritty/laptop.toml` for the laptop only:
+
+```sh
+mkdir -p ~/.config/alacritty
+cp ~/dwm-setup/alacritty/laptop.toml ~/.config/alacritty/alacritty.toml
+```
+
+Line heights of `monospace` measured on the laptop (96 dpi there), with
+`fonts/font-metrics.c`:
+
+```
+size 12.5 (alacritty default)  23 px      size 9    16 px
+size 10                        18 px      size 8    15 px
+```
+
+The file sets `size = 9`, about 30 percent smaller than the default. The desktop
+(162 dpi) and the steam-machine (39 dpi panel, `Xft.dpi: 96`) deliberately have
+no such file and keep the default. Two details worth knowing: alacritty reads
+the config at startup, so an open window keeps its old size; and in 0.17
+`offset` must be a key inside `[font]`, a separate `[offset]` section is parsed
+but ignored with `Unused config key: offset`.
+
 ## 9. First start
 
 ```sh
