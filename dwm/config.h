@@ -183,15 +183,22 @@ static const char font[]                 = "monospace 10";
  * by sb-cpubars. "monospace" (Noto Sans Mono) does not have those glyphs, and
  * Xft falls back per character to the next font in this list (drw.c).
  * Size 14, not 10: braille dots do not fill their em box, so at 10pt they are
- * unreadable pinpricks. The bar height follows fonts[0]
- * (bh = drw->fonts->h + 2), so this font does not make the bar taller.
- * 14pt = 32px on this server (162 dpi) and drw.c:578 centres the run in the
- * 33px bar: the ink of the cell then reaches y=31, so just fully inside.
- * Measured with fonts/braille-maten.py: 15pt touches the edge, 16pt and larger
- * is cut off at the top AND bottom (which is why 20pt was a blob). 14pt is
- * also the size chosen with the test block in the bar: just fully inside,
- * 15pt and larger sticks out of the bar. */
-static const char *fonts[]               = { "monospace:size=10", "Material Design Icons:size=12", "Adwaita Mono:size=14" };
+ * unreadable pinpricks. The bar height follows the FIRST font
+ * (bh = drw->fonts->h + 2, and drw_fontset_create leaves fonts[0] in
+ * drw->fonts), so the braille font does not make the bar taller - it just has
+ * to fit inside it. Points are not pixels: the pixel size depends on the Xft
+ * dpi of that X server, measured with XftFontOpenName and f->height:
+ *
+ *                          desktop (162 dpi)      laptop (96 dpi)
+ *   monospace:size=12      height 37 -> bh 39     height 22 -> bh 24
+ *   Adwaita Mono:size=14   height 39              height 23
+ *   MDI:size=13            height 29              height 17
+ *
+ * With 12pt first, 14pt braille fits both (39<=39 and 23<=24). One point more
+ * on the braille font clips top and bottom on both machines, which is what the
+ * earlier 33px bar measurement was about on this desktop. Re-measure on a new
+ * machine before changing sizes; fonts/braille-maten.py shows it visually. */
+static const char *fonts[]               = { "monospace:size=12", "Material Design Icons:size=13", "Adwaita Mono:size=14" };
 #endif // BAR_PANGO_PATCH
 static const char dmenufont[]            = "monospace:size=10";
 

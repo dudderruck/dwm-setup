@@ -263,14 +263,28 @@ Without this font the `󰔏` icons in `dwmblocks/blocks.h` become empty boxes
 
 ### 4b. Size of the braille cell (chosen: 14 pt)
 
-The bar height follows `fonts[0]` (`monospace:size=10`), so the braille font in
-`fonts[]` does not make the bar taller: on this machine the bar is 33 px.
-Measured with `~/dwm-setup/fonts/braille-maten.py`: at 14 pt a braille cell
-fills the bar exactly (ink up to y=31); 15 pt touches the edge and 16 pt and
-larger is clipped both at the top and at the bottom. That is why `dwm/config.h`
-says `"Adwaita Mono:size=14"`. On a display with different dpi (check with
-`xdpyinfo | grep density`) you are better off measuring again and picking a
-smaller size.
+The bar height follows `fonts[0]`, so the other fonts in `fonts[]` do not make
+the bar taller — they only have to fit inside it. Points are not pixels: Xft
+multiplies by the dpi of that X server (`xdpyinfo | grep density`), so the same
+name gives a different bar on two machines. Measured with
+`fonts/font-metrics.c`, which prints what Xft itself sees:
+
+```sh
+cc $(pkg-config --cflags freetype2) -o /tmp/fm fonts/font-metrics.c -lX11 -lXft
+DISPLAY=:0 /tmp/fm "monospace:size=12" "Material Design Icons:size=13" "Adwaita Mono:size=14"
+```
+
+                          desktop (162 dpi)     laptop (96 dpi)
+`monospace:size=12`       height 37 → bar 39    height 22 → bar 24
+`Adwaita Mono:size=14`    height 39             height 23
+`MDI:size=13`             height 29             height 17
+
+`dwm/config.h` therefore uses `monospace:size=12` first (readable bar text on a
+1920-wide laptop panel without a separate dpi setting) and keeps the braille
+font at 14 pt: 39 ≤ 39 on the desktop and 23 ≤ 24 on the laptop. Going one
+point higher on the braille font clips its top and bottom on both machines —
+on this desktop that was the 33 px bar with a 32 px cell. To see the sizes side
+by side visually instead of as numbers, run `fonts/braille-maten.py`.
 
 ## 5. Build and install dmenu
 
@@ -440,6 +454,20 @@ completely and start it again. Check afterwards:
 xinput list                                    # the touchpad must be listed
 xinput list-props <touchpad-id> | grep -i tap   # "Tapping Default:  1" = on
 ```
+
+**Right button on the touchpad.** With `ClickMethod "clickfinger"` (the line in
+that file) the button follows the finger count: one finger left, two fingers
+right, three middle. There is no button area, so pressing the bottom-right
+corner does nothing — that is the setting, not a broken pad. Two-finger tap
+(right click) should work as soon as tapping is on. If the corner is what you
+want, change that line to:
+
+```
+    Option "ClickMethod" "areas"
+```
+
+and restart X. `xinput list-props <id> | grep -i "click method"` shows which one
+is actually active.
 
 If `xinput list` does not show a touchpad at all, the kernel is not seeing the
 device and no X setting will help; on a recent laptop that usually means the
@@ -690,6 +718,11 @@ fc-match "Material Design Icons"           # must be material-design-icons-exten
   10 pt gives unreadable dots. Compare sizes with
   `~/dwm-setup/fonts/braille-maten.py` (which writes `fonts/braille-maten.png`)
   without restarting X.
+- **Wifi icon showing "off" while connected**: `iw dev <iface> link` indents the
+  `SSID:` line with a tab, so matching `^SSID:` never matches and `sb-net`
+  falls through to the "down" glyph. The script now strips leading whitespace
+  before the label. Check the two sources directly on the machine:
+  `iw dev wlan0 link` and `nmcli -t -f device,type,state dev status`.
 - **`termhandler` on GCC 14 and newer**: building a stock copy of dwmblocks
   stops with `error: passing argument 2 of 'signal' from incompatible pointer
   type` at `signal(SIGTERM, termhandler)`. Upstream declares the handler as
