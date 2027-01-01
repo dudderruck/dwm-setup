@@ -32,7 +32,8 @@
 #     idle inhibitor is held.
 #
 # Start it through autostart[] in dwm/config.h (long-running, like dwmblocks).
-# Try it from a terminal, with a threshold of one minute:
+# Try it from a terminal, with a threshold of one minute (-t only reports, it
+# never sets the hint; without -t this script itself is what suspends):
 #
 #   IDLE_SUSPEND_MIN=1 sh ~/dwm-setup/dwmscripts/idle-hint.sh -t
 #   loginctl show-session "$XDG_SESSION_ID" -p IdleHint -p IdleSince
@@ -112,19 +113,23 @@ current_hint () {
 }
 
 if [ "$TEST" = 1 ]; then
+	# Report only, never touch the hint. What bit us on 2027-01-01:
+	# "IDLE_SUSPEND_MIN=1 ... -t" sets the hint for real, and with
+	# IdleActionSec=1min that suspends the machine two minutes later while
+	# nobody expects it. On a machine whose suspend path was never verified
+	# that looks exactly like a frozen pc. Test mode now says what *would*
+	# happen and changes nothing.
 	idle=$(xprintidle 2>/dev/null) || { echo "idle-hint: no X display" >&2; exit 1; }
 	limit=$(( IDLE_SUSPEND_MIN * 60000 ))
 	echo "idle ${idle} ms, threshold ${IDLE_SUSPEND_MIN} min = ${limit} ms"
 	if fullscreen_win; then
-		echo "focused window is fullscreen: hint stays no"
+		echo "focused window is fullscreen: hint would stay no (not changed)"
 		exit 0
 	fi
 	if [ "${idle:-0}" -ge "$limit" ]; then
-		set_hint true
-		echo "idle long enough: IdleHint set (now: $(current_hint))"
+		echo "idle long enough: would set IdleHint (now: $(current_hint)) - test mode changes nothing"
 	else
-		set_hint false
-		echo "not idle long enough: IdleHint cleared (now: $(current_hint))"
+		echo "not idle long enough: IdleHint stays no (now: $(current_hint))"
 	fi
 	exit 0
 fi
