@@ -776,6 +776,36 @@ fc-match "Material Design Icons"           # must be material-design-icons-exten
   `\uf2db`/`\uf073`, which are Nerd Font positions; they are replaced by the
   `\U000F0…` glyphs of this font.
 
+## 12b. Optional: the NAS share (NFS, not part of dwm)
+
+The NAS at 192.168.1.219 exports `/mnt/nas` to the whole /24, so every machine
+on the LAN may mount it. The desktop mounts it through `/etc/fstab`:
+
+```
+192.168.1.219:/mnt/nas /mnt/nas nfs defaults,_netdev,x-systemd.automount,x-systemd.mount-timeout=30 0 0
+```
+
+Two additions compared to a plain `defaults` line, both about machines that are
+not always on the network at boot: `_netdev` keeps the mount out of the local
+boot sequence until the network is up, and `x-systemd.automount` does not mount
+it at all but mounts it on first access to `/mnt/nas`. Without them a laptop
+that boots on wifi waits for a mount that cannot work yet.
+
+What has to be there: the `nfs-utils` package (provides `/usr/sbin/mount.nfs`;
+`showmount -e 192.168.1.219` shows the export list) and an empty mount point.
+Everything else is the same on all machines: uid and gid are 1000 on each of
+them, and the export is `sec=sys`, so no credentials file is needed.
+
+Check after editing fstab, before the next boot:
+
+```sh
+sudo mount /mnt/nas && findmnt /mnt/nas
+```
+
+Do not copy the other lines from the desktop fstab to another machine: the CIFS
+lines there point at a credentials file in `/root`, and `LABEL=NASBACKUP` refers
+to a disk that only exists in that machine.
+
 ## 13. Pitfalls that are already solved here (no need to rediscover them)
 
 - **Braille font**: `fonts[]` in `~/dwm-setup/dwm/config.h` has `Adwaita Mono`
