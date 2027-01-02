@@ -12,4 +12,6 @@ NET_WLAN=""
 CPU_THRESHOLD="25"            # 16 threads detected
 
 # Idle sleep (dwmscripts/idle-hint.sh + logind, INSTALL.md step 10d).
-IDLE_SUSPEND_MIN="45"
+# 90, not 45: Steam play often means no keyboard/mouse events for long
+# stretches, and the machine was suspending mid-game.
+IDLE_SUSPEND_MIN="90"
